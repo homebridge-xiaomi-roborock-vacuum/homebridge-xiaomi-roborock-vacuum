@@ -42,6 +42,11 @@ const { session, home, map, login, api, mqtt, nodeMiio } = vi.hoisted(() => {
   };
 
   const login = {
+    state: {
+      email: "me@example.com",
+      baseUrl: "https://euiot.roborock.com",
+      clientId: "c",
+    },
     requestCode: vi.fn(async () => undefined),
     loginWithCode: vi.fn(async () => session),
   };
@@ -58,7 +63,10 @@ const { session, home, map, login, api, mqtt, nodeMiio } = vi.hoisted(() => {
     loadRoborockSession: vi.fn(async () => session),
     saveRoborockSession: vi.fn(async () => undefined),
     deleteRoborockSession: vi.fn(async () => undefined),
-    RoborockLogin: { start: vi.fn(async () => login) },
+    RoborockLogin: {
+      start: vi.fn(async () => login),
+      resume: vi.fn(() => login),
+    },
     RoborockWebApi: vi.fn(function () {
       return {
         getHomeData: vi.fn(async () => home),
@@ -87,9 +95,16 @@ describe("handlers with their default dependencies", () => {
   const handlers = createHandlers(vi.fn());
 
   test("the Roborock login, devices and logout go through node-miio", async () => {
-    await handlers["/roborock/request-code"]({ email: "me@example.com" });
+    const { login: pending } = await handlers["/roborock/request-code"]({
+      email: "me@example.com",
+    });
     expect(nodeMiio.RoborockLogin.start).toHaveBeenCalledWith("me@example.com");
-    await handlers["/roborock/login"]({ email: "me@example.com", code: "1" });
+    await handlers["/roborock/login"]({
+      email: "me@example.com",
+      code: "1",
+      login: pending,
+    });
+    expect(nodeMiio.RoborockLogin.resume).toHaveBeenCalledWith(login.state);
     expect(nodeMiio.saveRoborockSession).toHaveBeenCalledWith(
       session,
       undefined

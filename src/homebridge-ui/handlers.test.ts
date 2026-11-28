@@ -293,8 +293,17 @@ describe("Roborock app account", () => {
     },
   };
 
+  const pending = {
+    email: "Me@Example.com",
+    baseUrl: "https://euiot.roborock.com",
+    country: "ES",
+    countryCode: "34",
+    clientId: "c",
+  };
+
   function setupRoborock(saved?: typeof roborockSession) {
     const login = {
+      state: pending,
       requestCode: vi.fn().mockResolvedValue(undefined),
       loginWithCode: vi.fn().mockResolvedValue(roborockSession),
     };
@@ -303,6 +312,7 @@ describe("Roborock app account", () => {
       saveRoborockSession: vi.fn(),
       deleteRoborockSession: vi.fn(),
       startRoborockLogin: vi.fn().mockResolvedValue(login),
+      resumeRoborockLogin: vi.fn().mockReturnValue(login),
       getRoborockMap: vi.fn().mockResolvedValue({
         map: {
           image: {
@@ -355,11 +365,11 @@ describe("Roborock app account", () => {
     ).resolves.toStrictEqual({ loggedIn: true, email: "me@example.com" });
   });
 
-  test("requests a code, then logs in with it (same login) and saves the session", async () => {
+  test("requests a code, then logs in with it and saves the session", async () => {
     const { handlers, deps, login } = setupRoborock();
     await expect(
       handlers["/roborock/request-code"]({ email: " Me@Example.com " })
-    ).resolves.toStrictEqual({ sent: true });
+    ).resolves.toStrictEqual({ sent: true, login: pending });
     expect(deps.startRoborockLogin).toHaveBeenCalledWith("Me@Example.com");
     expect(login.requestCode).toHaveBeenCalled();
 
@@ -367,18 +377,46 @@ describe("Roborock app account", () => {
       handlers["/roborock/login"]({
         email: "me@example.com",
         code: " 123456 ",
+        login: pending,
         sessionFile: "/rr.json",
       })
     ).resolves.toStrictEqual({ loggedIn: true, email: "me@example.com" });
+    expect(deps.resumeRoborockLogin).toHaveBeenCalledWith(pending);
     expect(login.loginWithCode).toHaveBeenCalledWith("123456");
     expect(deps.saveRoborockSession).toHaveBeenCalledWith(
       roborockSession,
       "/rr.json"
     );
-    // The login is done: a second one needs a new code
+  });
+
+  test("logs in after Homebridge restarted the UI server (e.g. the phone switched to the mail app)", async () => {
+    // A new server: nothing in memory, the page sends the pending login back
+    const { handlers, deps, login } = setupRoborock();
+    await handlers["/roborock/login"]({
+      email: "Me@Example.com",
+      code: "123456",
+      login: JSON.parse(JSON.stringify(pending)),
+    });
+    expect(deps.startRoborockLogin).not.toHaveBeenCalled();
+    expect(deps.resumeRoborockLogin).toHaveBeenCalledWith(pending);
+    expect(login.loginWithCode).toHaveBeenCalledWith("123456");
+  });
+
+  test.each([
+    ["no pending login", undefined, "me@example.com"],
+    ["another email's", pending, "other@example.com"],
+    [
+      "not a Roborock server",
+      { ...pending, baseUrl: "https://evil.test" },
+      "me@example.com",
+    ],
+    ["no client ID", { ...pending, clientId: undefined }, "me@example.com"],
+  ])("asks for a code first: %s", async (_, state, email) => {
+    const { handlers, deps } = setupRoborock();
     await expect(
-      handlers["/roborock/login"]({ email: "me@example.com", code: "1" })
+      handlers["/roborock/login"]({ email, code: "1", login: state })
     ).rejects.toThrow("Ask for a code first.");
+    expect(deps.resumeRoborockLogin).not.toHaveBeenCalled();
   });
 
   test("missing email or code", async () => {
@@ -386,9 +424,12 @@ describe("Roborock app account", () => {
     await expect(handlers["/roborock/request-code"]({})).rejects.toThrow(
       "Enter the email of your Roborock account."
     );
-    await handlers["/roborock/request-code"]({ email: "me@example.com" });
     await expect(
-      handlers["/roborock/login"]({ email: "me@example.com", code: " " })
+      handlers["/roborock/login"]({
+        email: "me@example.com",
+        code: " ",
+        login: pending,
+      })
     ).rejects.toThrow("Enter the code from the email.");
   });
 
