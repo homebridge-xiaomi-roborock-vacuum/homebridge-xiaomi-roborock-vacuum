@@ -7,9 +7,7 @@
 > See [CONTRIBUTING.md](./CONTRIBUTING.md) for other ways to help. Co-maintainers are welcome too.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/homebridge/branding/latest/logos/homebridge-color-round-stylized.svg" alt="Homebridge logo" width="64" height="64">
-  <img src="https://raw.githubusercontent.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/main/src/homebridge-ui/public/images/xiaomi-home.png" alt="Xiaomi Home app logo" width="64" height="64">
-  <img src="https://raw.githubusercontent.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/main/src/homebridge-ui/public/images/roborock.png" alt="Roborock app logo" width="64" height="64">
+  <img src="https://raw.githubusercontent.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/main/images/icon.png" alt="homebridge-xiaomi-roborock-vacuum logo: a robot vacuum linked to the Mi Home, Roborock, Matter and Homebridge logos" width="128" height="128">
 </p>
 
 <h1 align="center">homebridge-xiaomi-roborock-vacuum</h1>
@@ -123,9 +121,9 @@ so I can take on more feature requests and devices. ❤️ [GitHub Sponsors](htt
 
 ## Trademarks
 
-Xiaomi, Xiaomi Home, Mi Home, Roborock and their logos are trademarks of their respective owners. This README and the
-settings page show the apps' icons only to tell which app each section is for. This plugin is an independent project, not affiliated
-with, endorsed or sponsored by Xiaomi or Roborock.
+Xiaomi, Xiaomi Home, Mi Home, Roborock, Matter and their logos are trademarks of their respective owners. The plugin's
+icon, this README and the settings page show them only to tell which apps and standards the plugin works with. This plugin is an
+independent project, not affiliated with, endorsed or sponsored by Xiaomi, Roborock or the Connectivity Standards Alliance.
 
 The Homebridge logo is used as allowed by the [Homebridge branding guidelines](https://github.com/homebridge/branding):
 this is a community plugin, not an official Homebridge project.
