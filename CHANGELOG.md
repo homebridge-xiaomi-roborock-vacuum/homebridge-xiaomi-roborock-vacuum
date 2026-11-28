@@ -2,6 +2,8 @@
 
 ## Next
 
+- [Bug] Roborock app account: logging in from a phone failed with `Login failed: Ask for a code first.` Homebridge restarts the settings page's server when its connection drops (e.g. switching to the mail app to read the code), and the code request was lost. The page now keeps it. node-miio `0.20.0` ([#1350](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1350), [afharo/node-miio#89](https://github.com/afharo/node-miio/pull/89)).
+
 ## 1.10.1
 
 - [Chore] node-miio `0.19.1`: robots connected without a token (or before it's known) at different addresses no longer get mixed up, and a few smaller fixes. `1.10.0` already installed it on new installs, but could keep `0.19.0` on the ones that updated before it was out ([afharo/node-miio#86](https://github.com/afharo/node-miio/pull/86)).
