@@ -11,6 +11,7 @@ import {
   saveSession,
   XiaomiCloud,
   type RoborockDevice,
+  type RoborockLoginState,
   type RoborockSession,
   type CloudServer,
   type CloudSession,
@@ -94,6 +95,8 @@ export interface HandlerDeps {
   deleteRoborockSession(file?: string): Promise<void>;
   /** Starts a login with a code sent by email (finds the account's region) */
   startRoborockLogin(email: string): Promise<RoborockLoginFlow>;
+  /** Continues a login that requested its code (maybe in a previous run of this server) */
+  resumeRoborockLogin(state: RoborockLoginState): RoborockLoginFlow;
   getRoborockDevices(session: RoborockSession): Promise<RoborockDevice[]>;
   /** The map of a robot of a Roborock app account, and the names of its rooms (by segment) */
   getRoborockMap(
@@ -115,7 +118,43 @@ export interface HandlerDeps {
 }
 
 /** A Roborock login in progress: the code and the login must come from the same client */
+/**
+ * The pending login the page sent back, if it's one of the code requested for this email.
+ *
+ * @param login What `/roborock/request-code` answered as `login`
+ * @param email The email in the page
+ * @returns The login's state
+ */
+export function pendingLogin(
+  login: unknown,
+  email: string | undefined
+): RoborockLoginState {
+  const state = login as Partial<RoborockLoginState> | undefined;
+  const address = email?.trim().toLowerCase();
+  if (
+    typeof state?.email !== "string" ||
+    typeof state.clientId !== "string" ||
+    typeof state.baseUrl !== "string" ||
+    // Only Roborock's servers: the request carries the code
+    !/^https:\/\/[a-z0-9.-]+\.roborock\.com$/i.test(state.baseUrl) ||
+    (address !== undefined && state.email.toLowerCase() !== address)
+  ) {
+    throw new Error("Ask for a code first.");
+  }
+  return {
+    email: state.email,
+    baseUrl: state.baseUrl,
+    clientId: state.clientId,
+    ...(typeof state.country === "string" ? { country: state.country } : {}),
+    ...(typeof state.countryCode === "string"
+      ? { countryCode: state.countryCode }
+      : {}),
+  };
+}
+
 export interface RoborockLoginFlow {
+  /** What resumes the login: the page keeps it */
+  readonly state: RoborockLoginState;
   requestCode(): Promise<void>;
   loginWithCode(code: string): Promise<RoborockSession>;
 }
@@ -137,6 +176,7 @@ const defaultDeps: HandlerDeps = {
   saveRoborockSession,
   deleteRoborockSession,
   startRoborockLogin: (email) => RoborockLogin.start(email),
+  resumeRoborockLogin: (state) => RoborockLogin.resume(state),
   getRoborockDevices: (session) => new RoborockWebApi(session).getDevices(),
   getRoborockMap: async (session, duid, ip) => {
     const home = await new RoborockWebApi(session).getHomeData();
@@ -216,9 +256,6 @@ export function createHandlers(
     if (!configPath) throw new Error("Homebridge's config file is unknown.");
     return configPath;
   }
-
-  /** The Roborock logins waiting for their code, by email */
-  const roborockLogins = new Map<string, RoborockLoginFlow>();
 
   /** The account's devices, by session and server: listing them takes a few requests per server */
   const caches = new Map<string, CloudDeviceCache>();
@@ -352,29 +389,32 @@ export function createHandlers(
       return { loggedIn: !!session, email: session?.email };
     },
 
-    /** Asks Roborock to email a login code to the account */
+    /**
+     * Asks Roborock to email a login code. The page keeps the pending login and sends it back with the code:
+     * Homebridge stops this server when the page's connection drops (e.g. on a phone, while reading the email).
+     */
     "/roborock/request-code": async ({ email }: { email?: string }) => {
       const address = email?.trim();
       if (!address)
         throw new Error("Enter the email of your Roborock account.");
       const login = await deps.startRoborockLogin(address);
       await login.requestCode();
-      roborockLogins.set(address.toLowerCase(), login);
-      return { sent: true };
+      return { sent: true, login: login.state };
     },
 
     /** Logs in with the code from the email, and saves the session */
     "/roborock/login": async (
-      request: RoborockRequest & { email?: string; code?: string }
+      request: RoborockRequest & {
+        email?: string;
+        code?: string;
+        login?: unknown;
+      }
     ) => {
-      const address = request.email?.trim().toLowerCase() ?? "";
-      const login = roborockLogins.get(address);
-      if (!login) throw new Error("Ask for a code first.");
+      const state = pendingLogin(request.login, request.email);
       const code = request.code?.trim();
       if (!code) throw new Error("Enter the code from the email.");
-      const session = await login.loginWithCode(code);
+      const session = await deps.resumeRoborockLogin(state).loginWithCode(code);
       await deps.saveRoborockSession(session, request.sessionFile || undefined);
-      roborockLogins.delete(address);
       return { loggedIn: true, email: session.email };
     },
 

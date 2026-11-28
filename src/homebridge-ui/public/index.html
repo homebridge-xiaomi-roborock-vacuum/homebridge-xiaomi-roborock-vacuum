@@ -689,6 +689,9 @@
       }
     }
 
+    /** The login waiting for its code (what `/roborock/request-code` answered) */
+    let roborockPendingLogin;
+
     $("roborock-send-code").addEventListener("click", async () => {
       const email = $("roborock-email").value.trim();
       if (!email) {
@@ -698,7 +701,11 @@
       $("roborock-send-code").disabled = true;
       homebridge.showSpinner();
       try {
-        await homebridge.request("/roborock/request-code", { email });
+        // Kept here: Homebridge restarts the plugin's UI server when the connection drops (e.g. switching to the mail app)
+        const { login } = await homebridge.request("/roborock/request-code", {
+          email,
+        });
+        roborockPendingLogin = login;
         $("roborock-code-row").hidden = false;
         $("roborock-code").focus();
         $("roborock-status").textContent = `Roborock sent a code to ${email}.`;
@@ -718,7 +725,9 @@
           ...roborockRequest(),
           email: $("roborock-email").value.trim(),
           code: $("roborock-code").value.trim(),
+          login: roborockPendingLogin,
         });
+        roborockPendingLogin = undefined;
         $("roborock-code").value = "";
         $("roborock-code-row").hidden = true;
         homebridge.toast.success("Logged in to your Roborock account.");
