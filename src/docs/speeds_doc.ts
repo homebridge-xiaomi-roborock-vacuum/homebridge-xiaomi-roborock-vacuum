@@ -132,6 +132,24 @@ function anchorOf(title: string): string {
     .replace(/\s/g, "-");
 }
 
+/** Where the page is published */
+export const SPEEDS_DOC_URL =
+  "https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/blob/main/docs/speeds-and-modes.md";
+
+/**
+ * @param model The model
+ * @returns The link to its section of the page: its own, or the default one for the other Roborock models.
+ *   `undefined` for the other brands (their modes come from node-miio at runtime).
+ */
+export function speedsDocUrl(model: string): string | undefined {
+  const section = vacuumModels().includes(model)
+    ? model
+    : /^(roborock|rockrobo)\./.test(model)
+      ? DEFAULT_MODEL
+      : undefined;
+  return section && `${SPEEDS_DOC_URL}#${anchorOf(titleOf(section))}`;
+}
+
 /**
  * @param model The model
  * @returns Its section of the page

@@ -72,6 +72,12 @@ const { session, home, map, login, api, mqtt, nodeMiio } = vi.hoisted(() => {
         getHomeData: vi.fn(async () => home),
         getDevices: vi.fn(async () => [
           { duid: "duid-1", name: "Saros 20 Neo", protocolVersion: "1.0" },
+          {
+            duid: "duid-2",
+            name: "S7 Max Ultra",
+            model: "roborock.vacuum.a65",
+            protocolVersion: "1.0",
+          },
         ]),
       };
     }),
@@ -113,8 +119,19 @@ describe("handlers with their default dependencies", () => {
       loggedIn: true,
       email: "me@example.com",
     });
-    await expect(handlers["/roborock/devices"]({})).resolves.toMatchObject([
-      { duid: "duid-1", supported: true },
+    const devices = await handlers["/roborock/devices"]({});
+    expect(devices).toMatchObject([
+      // Without a model, its support is unknown
+      { duid: "duid-1", supported: true, support: undefined },
+      // node-miio's modelSupport() (not mocked): the a65 has its own speeds
+      {
+        duid: "duid-2",
+        supported: true,
+        support: {
+          level: "known",
+          docs: expect.stringContaining("#roborockvacuuma65--"),
+        },
+      },
     ]);
     await handlers["/roborock/logout"]({});
     expect(nodeMiio.deleteRoborockSession).toHaveBeenCalled();

@@ -1,5 +1,6 @@
 import { describe, test, expect, vi } from "vitest";
 import { createHandlers, type HandlerDeps } from "./handlers.js";
+import { SPEEDS_DOC_URL } from "../docs/speeds_doc.js";
 
 const session = { userId: "1", ssecurity: "s", serviceToken: "t" };
 const flush = () => new Promise(setImmediate);
@@ -58,6 +59,7 @@ function setup(options: { session?: typeof session } = { session }) {
     createCloud: vi.fn(() => cloud),
     loginWithQrCode: vi.fn(),
     connect: vi.fn().mockResolvedValue(device),
+    modelSupport: vi.fn().mockResolvedValue({ level: "known" }),
   };
   const handlers = createHandlers(push, deps as unknown as HandlerDeps);
   return { push, cloud, device, deps, handlers };
@@ -133,12 +135,30 @@ describe("custom UI handlers", () => {
         ip: "10.0.0.2",
         server: "de",
         isOnline: true,
+        support: {
+          level: "known",
+          docs: `${SPEEDS_DOC_URL}#roborockvacuums5--roborock-s5--s50--s55`,
+        },
       },
     ]);
     expect(cloud.getDevices).toHaveBeenCalledWith({ servers: ["de"] });
     await expect(setup({}).handlers["/cloud/devices"]({})).rejects.toThrow(
       "Log in to the Xiaomi Cloud first."
     );
+  });
+
+  test("/cloud/devices: how well each model is supported", async () => {
+    const { handlers, deps } = setup();
+    deps.modelSupport.mockResolvedValueOnce({ level: "unsupported" });
+    const [unsupported] = await handlers["/cloud/devices"]({});
+    // No link to the speeds of a model that doesn't work
+    expect(unsupported.support).toStrictEqual({ level: "unsupported" });
+
+    // The list doesn't fail because of it (e.g. the spec can't be read)
+    deps.modelSupport.mockRejectedValueOnce(new Error("offline"));
+    const [unknown] = await handlers["/cloud/devices"]({});
+    expect(unknown.support).toBeUndefined();
+    expect(deps.modelSupport).toHaveBeenCalledWith("roborock.vacuum.s5");
   });
 
   test("/map: the map, with the room names, from the robot's server", async () => {
@@ -308,6 +328,9 @@ describe("Roborock app account", () => {
       loginWithCode: vi.fn().mockResolvedValue(roborockSession),
     };
     const deps = {
+      modelSupport: vi.fn(async (model: string) => ({
+        level: model === "roborock.vacuum.sc05" ? "brand" : "known",
+      })),
       loadRoborockSession: vi.fn().mockResolvedValue(saved),
       saveRoborockSession: vi.fn(),
       deleteRoborockSession: vi.fn(),
@@ -446,6 +469,10 @@ describe("Roborock app account", () => {
         online: true,
         shared: false,
         supported: true,
+        support: {
+          level: "known",
+          docs: `${SPEEDS_DOC_URL}#roborockvacuuma296--roborock-saros-20-neo`,
+        },
       },
       {
         duid: "duid-2",
@@ -456,6 +483,10 @@ describe("Roborock app account", () => {
         online: undefined,
         shared: true,
         supported: false,
+        support: {
+          level: "brand",
+          docs: `${SPEEDS_DOC_URL}#other-models-default`,
+        },
       },
     ]);
     expect(JSON.stringify(devices)).not.toContain("secret");
