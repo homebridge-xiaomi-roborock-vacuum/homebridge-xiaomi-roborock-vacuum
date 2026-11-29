@@ -82,6 +82,10 @@
   .xrv-table th {
     vertical-align: middle;
   }
+  /* Homebridge's theme greys out every table cell (\`td { color: #999 !important }\`): these read like the rest of the page */
+  .xrv-table td {
+    color: inherit !important;
+  }
   .xrv-section {
     margin: 1.5rem 0 0.25rem;
   }
