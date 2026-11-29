@@ -46,6 +46,10 @@ describe("checkDevice", () => {
     expect(report).toContain("- Water level: 202 (Medium)");
     expect(report).toMatch(/- Plugin: homebridge-xiaomi-roborock-vacuum \S+/);
     expect(report).toContain('"fan_power": 103');
+    // The raw status is folded
+    expect(report).toMatch(
+      /<details><summary>Raw status<\/summary>\n\n```json\n[\s\S]+\n```\n\n<\/details>$/
+    );
     expect(report).not.toContain("secret");
     expect(report).not.toContain('"mac"');
   });
@@ -78,7 +82,7 @@ describe("checkDevice", () => {
     expect(result.fan).toStrictEqual({ value: 2, name: "Standard" });
     expect(result.water).toBeUndefined();
     expect(result.report).toContain("- Water level: none");
-    expect(result.report).not.toContain("### Raw status");
+    expect(result.report).not.toContain("Raw status");
   });
 
   test("what can't be read is unknown, and the check still answers", async () => {

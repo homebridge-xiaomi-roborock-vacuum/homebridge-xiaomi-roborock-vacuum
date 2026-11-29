@@ -160,12 +160,16 @@ function renderReport(
     `- Water level: ${result.water ? describe(result.water) : "none"}`,
   ];
   if (raw !== undefined) {
+    // Folded: it's long, and only needed to look into a problem
     lines.push(
       "",
-      "### Raw status",
+      "<details><summary>Raw status</summary>",
+      "",
       "```json",
       JSON.stringify(raw, null, 2),
-      "```"
+      "```",
+      "",
+      "</details>"
     );
   }
   return lines.join("\n");
