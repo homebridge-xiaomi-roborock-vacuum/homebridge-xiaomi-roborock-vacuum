@@ -1,0 +1,17 @@
+# The settings page's demo mode: a Homebridge with made-up accounts, vacuums and map (see docker/README.md).
+# Run it with `npm run docker:demo` (or `npm run docs:screenshots`): docker/demo.mjs writes its data first.
+name: homebridge-xiaomi-roborock-vacuum-demo
+
+services:
+  homebridge:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    environment:
+      TZ: UTC
+      XRV_UI_DEMO: "1"
+    volumes:
+      # Made up by docker/demo.mjs on every start (git-ignored): never your docker/homebridge/
+      - ./demo-data:/homebridge
+    ports:
+      - "127.0.0.1:8583:8581"

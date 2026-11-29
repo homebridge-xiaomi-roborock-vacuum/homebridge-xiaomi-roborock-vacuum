@@ -2,6 +2,10 @@
 
 ## Next
 
+- [Chore] The settings page's docs, with screenshots of each part (light and dark), and the page's **demo mode**
+  (`npm run docker:demo`): made-up accounts, vacuums and map, to try the page without an account or a robot. The
+  screenshots are taken from it (`npm run docs:screenshots`) ([#PR](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/PR)).
+
 ## 1.11.0
 
 - [Feature] Settings page: **Check a vacuum** connects to a configured vacuum and tells what the plugin makes of it: whether it answers with its settings (with hints when it doesn't), its model and firmware, how well that model is supported, and whether its current fan speed and water level are in the plugin's tables. A report (without the token, IP, serial number or MAC) is ready to copy into an issue ([#1357](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1357)).

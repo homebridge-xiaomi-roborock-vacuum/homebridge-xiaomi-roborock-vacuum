@@ -10,3 +10,4 @@ coverage/
 dist/
 persist/
 docker/homebridge/
+docker/demo-data/

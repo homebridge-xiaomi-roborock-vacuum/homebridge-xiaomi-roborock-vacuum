@@ -23,3 +23,21 @@ settings (Plugins → Xiaomi Roborock Vacuum → Settings).
 It needs Docker with [Compose](https://docs.docker.com/compose/install/) (`docker compose`). With Compose installed
 from Homebrew, add `"cliPluginsExtraDirs": ["/opt/homebrew/lib/docker/cli-plugins"]` to `~/.docker/config.json`, or
 run `docker-compose -f docker/docker-compose.yml up --build` instead.
+
+## Demo mode
+
+```sh
+npm run docker:demo
+```
+
+A separate Homebridge (<http://localhost:8583>, user `demo`, password `demo-password`) whose settings page has made-up
+Xiaomi and Roborock accounts, vacuums and map: try the page, or work on it, without an account or a robot. The settings
+page's server runs with `XRV_UI_DEMO=1`, which replaces node-miio with `src/homebridge-ui/demo_deps.ts`. The plugin
+itself is disabled in that bridge, so nothing tries to reach the made-up vacuums.
+
+- **Its data** is made up again on every start, in `docker/demo-data/` (git-ignored). It never touches
+  `docker/homebridge/`.
+- **Stop it** with `node docker/demo.mjs --down`.
+- **The docs' screenshots**: `npm run docs:screenshots` starts it, saves the screenshots of the settings page (light and
+  dark) in `images/settings/`, and stops it. It needs Google Chrome or Chromium (set `CHROME` to its path if it isn't
+  found). With the demo already running, `XRV_DEMO_RUNNING=1 npm run docs:screenshots` reuses it.

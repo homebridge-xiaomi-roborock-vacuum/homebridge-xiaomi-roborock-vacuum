@@ -8,6 +8,9 @@ import {
 } from "@homebridge/plugin-ui-utils";
 
 import { createHandlers } from "./handlers.js";
+import { demoDeps } from "./demo.js";
+
+const deps = await demoDeps(process.env);
 
 function start() {
   class XiaomiRoborockVacuumUiServer extends HomebridgePluginUiServer {
@@ -15,7 +18,7 @@ function start() {
       super();
       const handlers = createHandlers(
         (event, data) => this.pushEvent(event, data),
-        undefined,
+        deps,
         this.homebridgeConfigPath
       );
       for (const [path, handler] of Object.entries(handlers)) {

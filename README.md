@@ -65,6 +65,12 @@ the room they're in).
 2. Open the plugin's settings in the Homebridge UI. The [settings page](docs/settings-page.md) logs in to your account and
    adds your vacuums in one click: the Xiaomi account with a QR code (vacuums paired with the Mi Home app), or the
    Roborock account with a code sent by email (vacuums paired with the Roborock app).
+
+   <picture>
+     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/main/images/settings/accounts-dark.png">
+     <img src="https://raw.githubusercontent.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/main/images/settings/accounts-light.png" alt="The settings page: the Xiaomi Cloud and Roborock logins, and the vacuums of each account with how well their model is supported" width="500">
+   </picture>
+
 3. Pick [how the vacuum shows up](docs/how-it-shows-up.md), enable the [options](docs/options.md) you want, save, and
    restart Homebridge.
 
@@ -108,7 +114,8 @@ Add one entry to `devices` per vacuum.
 - [Rooms, zones, spots, maps and scenes](docs/rooms-and-zones.md): clean a room or a zone, send the robot to a spot, switch maps, and run the app's scenes.
 - [Xiaomi Cloud](docs/xiaomi-cloud.md): no token hunting, the robot found again when its IP changes, the current room.
 - [Roborock app](docs/roborock-app.md): the vacuums paired with the Roborock app instead of Mi Home.
-- [Settings page](docs/settings-page.md): the plugin's tools in the Homebridge UI (logins, vacuums, map).
+- [Settings page](docs/settings-page.md): the plugin's tools in the Homebridge UI (logins, vacuums, map, checking a
+  vacuum), with screenshots.
 - [Troubleshooting](docs/troubleshooting.md): is my model supported, it doesn't connect, reporting an issue.
 
 Running [Matterbridge](https://github.com/Luligu/matterbridge) instead of Homebridge? See its sibling plugin,
