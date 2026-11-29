@@ -2,6 +2,8 @@
 
 ## Next
 
+## 1.11.0
+
 - [Feature] Settings page: **Check a vacuum** connects to a configured vacuum and tells what the plugin makes of it: whether it answers with its settings (with hints when it doesn't), its model and firmware, how well that model is supported, and whether its current fan speed and water level are in the plugin's tables. A report (without the token, IP, serial number or MAC) is ready to copy into an issue ([#1357](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1357)).
 - [Feature] Settings page in 3 parts: **1. Your accounts** (the Xiaomi Cloud and Roborock logins side by side), **2. Helpers** (they fill in your vacuums' settings; until you log in, a hint says how to use them) and **3. Your vacuums' settings** (the form) ([#1356](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1356)).
 - [Feature] Settings page: each vacuum's options are grouped in sections, most useful first: Rooms and zones; Spots, maps and scenes; Dock, water and mop; More switches and sensors; Do Not Disturb; Logging. The name, connection and how it shows up in HomeKit stay at the top, with the connection split in its two options: the Mi Home app (IP and token, or device ID) or the Roborock app (robot ID) ([#1355](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1355)).
