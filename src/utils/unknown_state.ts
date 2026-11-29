@@ -18,7 +18,7 @@ export function unknownStateCode(state: unknown): number | undefined {
 let pluginVersion: string | undefined;
 
 /** The plugin's version (from its package.json) */
-function getPluginVersion(): string {
+export function getPluginVersion(): string {
   if (pluginVersion === undefined) {
     try {
       // Same relative path from src/utils (tests) and dist/utils

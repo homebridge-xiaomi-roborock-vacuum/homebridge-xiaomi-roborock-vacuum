@@ -22,6 +22,7 @@ import {
 } from "node-miio";
 import { readLegacyConfig, removeLegacyBlocks } from "./legacy.js";
 import { speedsDocUrl } from "../docs/speeds_doc.js";
+import { checkDevice, type CheckDevice, type CheckResult } from "./check.js";
 
 /** The payload of every request: where the session is (the platform's `cloud` option) */
 export interface CloudRequest {
@@ -61,7 +62,7 @@ type Cloud = Pick<
 >;
 
 /** A vacuum, connected locally */
-interface MapDevice {
+interface MapDevice extends CheckDevice {
   getCloudMap?: (cloud: Cloud, server: string) => Promise<RoborockMap>;
   getRoomMap?: () => Promise<unknown>;
   getMaps?: () => Promise<Array<{ id: number; name: string }>>;
@@ -233,6 +234,13 @@ const defaultDeps: HandlerDeps = {
       return {
         getMaps: device.getMaps?.bind(device),
         getBackupMaps: device.getBackupMaps?.bind(device),
+        // For the compatibility check
+        miioModel: device.miioModel,
+        getDeviceInfo: device.getDeviceInfo?.bind(device),
+        call: device.call?.bind(device),
+        property: device.property?.bind(device),
+        fanSpeeds: device.fanSpeeds?.bind(device),
+        waterBoxModes: device.waterBoxModes?.bind(device),
         destroy: () => {
           device.destroy();
           void mqtt.close();
@@ -485,6 +493,16 @@ export function createHandlers(
           })
         )
       );
+    },
+
+    /** Connects to a configured vacuum and tells what the plugin makes of it, with a report for an issue */
+    "/check": async (request: MapRequest): Promise<CheckResult> => {
+      const device = await connectTo(request);
+      try {
+        return await checkDevice(device, supportOf);
+      } finally {
+        device.destroy();
+      }
     },
 
     /** The maps the robot can switch to: its floors (multi-floor maps) and its map backups */
