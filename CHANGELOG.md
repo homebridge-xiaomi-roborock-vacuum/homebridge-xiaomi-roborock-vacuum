@@ -2,7 +2,7 @@
 
 ## Next
 
-- [Feature] Settings page: each vacuum's options are grouped in sections, most useful first: Rooms and zones; Spots, maps and scenes; Dock, water and mop; More switches and sensors; Do Not Disturb; Logging. The name, connection and how it shows up in HomeKit stay at the top ([#PR](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/PR)).
+- [Feature] Settings page: each vacuum's options are grouped in sections, most useful first: Rooms and zones; Spots, maps and scenes; Dock, water and mop; More switches and sensors; Do Not Disturb; Logging. The name, connection and how it shows up in HomeKit stay at the top ([#1355](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1355)).
 - [Feature] Settings page: the vacuums found in your Xiaomi or Roborock account show how well their model is supported: supported (with a link to its fan speeds), supported from its MIoT spec, should work (not confirmed on that model), or not supported yet (with a link to request it). node-miio `0.21.0` (`modelSupport()`) ([#1354](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1354), [afharo/node-miio#91](https://github.com/afharo/node-miio/pull/91)).
 
 ## 1.10.2
