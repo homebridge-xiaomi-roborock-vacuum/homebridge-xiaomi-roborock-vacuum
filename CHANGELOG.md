@@ -4,7 +4,7 @@
 
 - [Chore] The settings page's docs, with screenshots of each part (light and dark), and the page's **demo mode**
   (`npm run docker:demo`): made-up accounts, vacuums and map, to try the page without an account or a robot. The
-  screenshots are taken from it (`npm run docs:screenshots`) ([#PR](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/PR)).
+  screenshots are taken from it (`npm run docs:screenshots`) ([#1360](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1360)).
 
 ## 1.11.0
 
