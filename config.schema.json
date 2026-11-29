@@ -505,10 +505,35 @@
               "type": "flex",
               "flex-flow": "row wrap",
               "items": [
-                "devices[].ip",
-                "devices[].token",
-                "devices[].did",
-                "devices[].duid"
+                {
+                  "type": "fieldset",
+                  "flex": "2 1 320px",
+                  "title": "Mi Home app (Xiaomi)",
+                  "description": "Its IP and token, its device ID, or all three (the device ID keeps them up to date).",
+                  "items": [
+                    {
+                      "type": "flex",
+                      "flex-flow": "row wrap",
+                      "items": [
+                        "devices[].ip",
+                        "devices[].token",
+                        "devices[].did"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "help",
+                  "flex": "0 0 auto",
+                  "helpvalue": "<p class=\"mt-5 mx-2\"><strong>or</strong></p>"
+                },
+                {
+                  "type": "fieldset",
+                  "flex": "1 1 220px",
+                  "title": "Roborock app",
+                  "description": "Its robot ID: no token needed. The IP on the left is optional.",
+                  "items": ["devices[].duid"]
+                }
               ]
             },
             "devices[].serviceType",
