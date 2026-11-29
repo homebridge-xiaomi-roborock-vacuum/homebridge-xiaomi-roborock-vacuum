@@ -161,6 +161,31 @@ describe("custom UI handlers", () => {
     expect(deps.modelSupport).toHaveBeenCalledWith("roborock.vacuum.s5");
   });
 
+  test("/check: connects to the vacuum, checks it, and disconnects", async () => {
+    const { handlers, deps, device } = setup();
+    Object.assign(device, {
+      miioModel: "roborock.vacuum.a65",
+      property: vi.fn((name: string) =>
+        name === "fanSpeed" ? 103 : undefined
+      ),
+    });
+    const result = await handlers["/check"]({ ip: "10.0.0.9", token: "abc" });
+    expect(deps.connect).toHaveBeenCalledWith("10.0.0.9", "abc");
+    expect(deps.modelSupport).toHaveBeenCalledWith("roborock.vacuum.a65");
+    expect(result).toMatchObject({
+      model: "roborock.vacuum.a65",
+      support: { level: "known" },
+      fan: { value: 103, name: "Turbo" },
+    });
+    expect(device.destroy).toHaveBeenCalled();
+
+    // A vacuum it can't reach: the error, for the page
+    deps.connect.mockRejectedValueOnce(new Error("Could not connect"));
+    await expect(
+      handlers["/check"]({ ip: "10.0.0.9", token: "abc" })
+    ).rejects.toThrow("Could not connect");
+  });
+
   test("/map: the map, with the room names, from the robot's server", async () => {
     const { handlers, device, deps, cloud } = setup();
     const map = await handlers["/map"]({ ip: "10.0.0.9", token: "abc" });

@@ -91,6 +91,13 @@
   .xrv-section-intro {
     margin-bottom: 0.75rem;
   }
+  .xrv-report {
+    font-family: monospace;
+    font-size: 0.8rem;
+  }
+  #check-results li {
+    margin-bottom: 0.25rem;
+  }
   .xrv-accounts .xrv-card {
     height: calc(100% - 1rem);
   }
@@ -453,6 +460,42 @@
   Further down: one block per vacuum, with its connection first and its options
   grouped in sections. Click <strong>Save</strong> to apply them.
 </p>
+
+<div class="card xrv-card" id="check-card" hidden>
+  <div class="card-body">
+    <h5 class="card-title">Check a vacuum</h5>
+    <p class="xrv-muted mb-2">
+      Connects to a vacuum with its settings below (no need to save them first)
+      and tells what the plugin makes of it. If something looks wrong, copy the
+      report into an issue.
+    </p>
+    <div class="form-inline mb-2">
+      <select class="form-control mr-2 mb-2" id="check-device"></select>
+      <button type="button" class="btn btn-primary mb-2" id="run-check">
+        Check
+      </button>
+    </div>
+    <ul class="list-unstyled mb-2" id="check-results"></ul>
+    <div id="check-report-tools" hidden>
+      <textarea
+        class="form-control xrv-report mb-2"
+        id="check-report"
+        rows="6"
+        readonly
+      ></textarea>
+      <button type="button" class="btn btn-sm btn-secondary" id="copy-report">
+        Copy the report
+      </button>
+      <a
+        class="btn btn-sm btn-link"
+        id="report-issue"
+        target="_blank"
+        rel="noopener"
+        >Open an issue</a
+      >
+    </div>
+  </div>
+</div>
 
 <script>
   (() => {
@@ -952,8 +995,90 @@
       // Reading the maps needs no account with an IP and a token
       $("maps-card").hidden = $("maps-device").options.length === 0;
       fillDeviceSelect($("scenes-device"));
+      fillDeviceSelect($("check-device"));
+      // The check only needs a vacuum the page can reach
+      $("check-card").hidden = $("check-device").options.length === 0;
       refreshMapCard();
     }
+
+    // ---------- Compatibility check ----------
+    function checkLine(status, ...content) {
+      const item = el("li");
+      const icon = { ok: "✓", warn: "◐", error: "✕" }[status];
+      const mark = el(
+        "span",
+        `${icon} `,
+        { ok: "text-success", warn: "xrv-support-brand", error: "text-danger" }[
+          status
+        ]
+      );
+      item.append(mark, ...content);
+      $("check-results").append(item);
+      return item;
+    }
+
+    function checkMode(label, mode) {
+      if (mode.value === undefined) {
+        checkLine("warn", `${label}: couldn't be read.`);
+      } else if (mode.name) {
+        checkLine("ok", `${label}: ${mode.name} (${mode.value}).`);
+      } else {
+        checkLine(
+          "warn",
+          `${label}: ${mode.value} isn't in the plugin's table for this model. Please open an issue with the report below.`
+        );
+      }
+    }
+
+    function showCheck(result) {
+      checkLine("ok", "Connected: the vacuum answers with these settings.");
+      const model = checkLine(
+        "ok",
+        `Model ${result.model}, firmware ${result.firmware || "unknown"}.`
+      );
+      if (result.support) modelCell(model, "", result.support);
+      const battery =
+        result.battery === undefined ? "" : `, battery ${result.battery}%`;
+      checkLine("ok", `State: ${result.state || "unknown"}${battery}.`);
+      checkMode("Fan speed", result.fan);
+      if (result.water) checkMode("Water level", result.water);
+      $("check-report").value = result.report;
+      $("report-issue").href = REQUEST_SUPPORT_URL;
+      $("check-report-tools").hidden = false;
+    }
+
+    $("run-check").addEventListener("click", async () => {
+      const device = platformBlock().devices[Number($("check-device").value)];
+      if (!device) return;
+      $("check-results").replaceChildren();
+      $("check-report-tools").hidden = true;
+      homebridge.showSpinner();
+      try {
+        showCheck(await homebridge.request("/check", deviceRequest(device)));
+      } catch (err) {
+        checkLine("error", `Couldn't connect: ${errorMessage(err)}`);
+        checkLine(
+          "warn",
+          device.duid
+            ? "Check that you're logged in to the Roborock account above, and that the robot is online in the Roborock app."
+            : "Check its IP and token (they change when the robot is reset or paired again), and that Homebridge is on the same network as the robot, with UDP port 54321 not blocked by the router."
+        );
+      } finally {
+        homebridge.hideSpinner();
+      }
+    });
+
+    $("copy-report").addEventListener("click", async () => {
+      const report = $("check-report");
+      try {
+        await navigator.clipboard.writeText(report.value);
+      } catch {
+        // The settings page runs in an iframe that may not allow the clipboard API
+        report.select();
+        document.execCommand("copy");
+      }
+      homebridge.toast.success("Report copied.");
+    });
 
     $("load-map").addEventListener("click", async () => {
       const device = platformBlock().devices[Number($("map-device").value)];
