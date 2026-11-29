@@ -55,6 +55,34 @@ describe("config.schema.json", () => {
     expect(missing).toEqual([]);
   });
 
+  test("a vacuum's options are in sections, after its connection fields", () => {
+    const [devices] = schema.layout as Array<{
+      items: Array<{ items: LayoutItem[] }>;
+    }>;
+    const items = devices.items[0].items;
+    const top = items.filter(
+      (item) =>
+        typeof item === "string" ||
+        (item as { type?: string }).type !== "fieldset"
+    );
+    // The name, the connection (IP, token, device ID, robot ID) and how it shows up in HomeKit
+    expect(layoutKeys(top)).toEqual([
+      "devices[].name",
+      "devices[].ip",
+      "devices[].token",
+      "devices[].did",
+      "devices[].duid",
+      "devices[].serviceType",
+    ]);
+    const sections = items.filter((item) => !top.includes(item)) as Array<{
+      title: string;
+      expandable?: boolean;
+    }>;
+    // By relevance: the rooms and zones first
+    expect(sections[0].title).toBe("Rooms and zones");
+    expect(sections.every((section) => section.expandable)).toBe(true);
+  });
+
   test("waterBox has no default, so it can be auto-detected", () => {
     expect(
       schema.schema.properties.devices.items.properties.waterBox
