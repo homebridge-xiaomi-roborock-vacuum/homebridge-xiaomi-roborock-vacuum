@@ -63,7 +63,15 @@ jobs:
           cache: "npm"
       - run: npm ci
       - run: npm run build
+      - name: Unpack the package as npm would publish it
+        run: |
+          # Only the published files (see .npmignore), with this repo's dependencies
+          mkdir -p "$RUNNER_TEMP/package"
+          npm pack --pack-destination "$RUNNER_TEMP"
+          tar -xzf "$RUNNER_TEMP"/homebridge-xiaomi-roborock-vacuum-*.tgz -C "$RUNNER_TEMP/package" --strip-components=1
+          ln -s "$PWD/node_modules" "$RUNNER_TEMP/package/node_modules"
       - name: Load dist/index.js and register with a stub API
+        working-directory: ${{ runner.temp }}/package
         run: |
           # Homebridge loads plugins with import(), like this ESM script
           node --input-type=module -e '
@@ -80,6 +88,10 @@ jobs:
             ]);
             console.log(`Loaded on Node ${process.version}:`, registered);
           '
+      - name: Load the settings page's handlers
+        working-directory: ${{ runner.temp }}/package
+        # The settings page's server (dist/homebridge-ui/server.js) starts on import: its handlers import the rest
+        run: node --input-type=module -e 'await import("./dist/homebridge-ui/handlers.js"); console.log("Loaded the settings page handlers")'
 
   tests:
     name: "Run tests"
