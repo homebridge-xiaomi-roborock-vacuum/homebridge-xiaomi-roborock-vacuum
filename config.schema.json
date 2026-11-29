@@ -505,151 +505,47 @@
               "type": "flex",
               "flex-flow": "row wrap",
               "items": [
-                "devices[].ip",
-                "devices[].token",
-                "devices[].did",
-                "devices[].duid"
+                {
+                  "type": "fieldset",
+                  "flex": "2 1 320px",
+                  "title": "Mi Home app (Xiaomi)",
+                  "description": "Its IP and token, its device ID, or all three (the device ID keeps them up to date).",
+                  "items": [
+                    {
+                      "type": "flex",
+                      "flex-flow": "row wrap",
+                      "items": [
+                        "devices[].ip",
+                        "devices[].token",
+                        "devices[].did"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "help",
+                  "flex": "0 0 auto",
+                  "helpvalue": "<p class=\"mt-5 mx-2\"><strong>or</strong></p>"
+                },
+                {
+                  "type": "fieldset",
+                  "flex": "1 1 220px",
+                  "title": "Roborock app",
+                  "description": "Its robot ID: no token needed. The IP on the left is optional.",
+                  "items": ["devices[].duid"]
+                }
               ]
             },
             "devices[].serviceType",
-            "devices[].waterBox",
-            "devices[].dustBin",
-            "devices[].dustCollection",
-            "devices[].mopWash",
-            "devices[].mopDrying",
-            "devices[].waterTankEmpty",
-            "devices[].doNotDisturb",
-            "devices[].doNotDisturbWord",
-            {
-              "type": "flex",
-              "flex-flow": "row wrap",
-              "items": [
-                "devices[].doNotDisturbStart",
-                "devices[].doNotDisturbEnd"
-              ]
-            },
-            "devices[].errorSensor",
-            "devices[].maintenanceSensor",
-            "devices[].debug",
-            "devices[].silent",
-            "devices[].pause",
-            "devices[].pauseWord",
-            "devices[].findMe",
-            "devices[].findMeWord",
-            "devices[].goTo",
-            "devices[].goToWord",
-            {
-              "type": "flex",
-              "flex-flow": "row wrap",
-              "items": ["devices[].goToX", "devices[].goToY"]
-            },
-            {
-              "key": "devices[].goToSpots",
-              "type": "array",
-              "items": [
-                {
-                  "type": "div",
-                  "displayFlex": true,
-                  "flex-direction": "row",
-                  "items": [
-                    {
-                      "key": "devices[].goToSpots[].name",
-                      "flex": "4 4 200px",
-                      "notitle": true,
-                      "placeholder": "Name"
-                    },
-                    {
-                      "key": "devices[].goToSpots[].x",
-                      "flex": "1 1 80px",
-                      "notitle": true,
-                      "placeholder": "x"
-                    },
-                    {
-                      "key": "devices[].goToSpots[].y",
-                      "flex": "1 1 80px",
-                      "notitle": true,
-                      "placeholder": "y"
-                    }
-                  ]
-                }
-              ]
-            },
-            "devices[].goToSpotWord",
-            {
-              "key": "devices[].maps",
-              "type": "array",
-              "items": [
-                {
-                  "type": "div",
-                  "displayFlex": true,
-                  "flex-direction": "row",
-                  "items": [
-                    {
-                      "key": "devices[].maps[].name",
-                      "flex": "4 4 200px",
-                      "notitle": true,
-                      "placeholder": "Name"
-                    },
-                    {
-                      "key": "devices[].maps[].id",
-                      "flex": "1 1 80px",
-                      "notitle": true,
-                      "placeholder": "Floor"
-                    },
-                    {
-                      "key": "devices[].maps[].savedAt",
-                      "flex": "2 2 160px",
-                      "notitle": true,
-                      "placeholder": "Backup"
-                    }
-                  ]
-                }
-              ]
-            },
-            "devices[].mapWord",
-            {
-              "key": "devices[].scenes",
-              "type": "array",
-              "items": [
-                {
-                  "type": "div",
-                  "displayFlex": true,
-                  "flex-direction": "row",
-                  "items": [
-                    {
-                      "key": "devices[].scenes[].name",
-                      "flex": "4 4 200px",
-                      "notitle": true,
-                      "placeholder": "Name"
-                    },
-                    {
-                      "key": "devices[].scenes[].id",
-                      "flex": "2 2 160px",
-                      "notitle": true,
-                      "placeholder": "Scene id"
-                    }
-                  ]
-                }
-              ]
-            },
-            "devices[].goToDock",
-            "devices[].goToDockWord",
-            "devices[].dock",
-            "devices[].cleaningSensor",
-            "devices[].roomSensors",
-            "devices[].cleanword",
-            "devices[].roomTimeout",
-            "devices[].zoneTimeout",
-            "devices[].autoroom",
             {
               "type": "fieldset",
-              "title": "Rooms",
-              "description": "Room Mapping",
+              "title": "Rooms and zones",
+              "description": "Clean a room or a zone from HomeKit. The map helper above fills them in.",
               "expandable": true,
               "expanded": false,
               "items": [
+                "devices[].autoroom",
                 {
-                  "notitle": true,
                   "key": "devices[].rooms",
                   "type": "array",
                   "items": [
@@ -689,18 +585,10 @@
                       ]
                     }
                   ]
-                }
-              ]
-            },
-            {
-              "type": "fieldset",
-              "title": "Zones",
-              "description": "Zone cleaning",
-              "expandable": true,
-              "expanded": false,
-              "items": [
+                },
+                "devices[].cleanword",
+                "devices[].roomTimeout",
                 {
-                  "notitle": true,
                   "key": "devices[].zones",
                   "type": "array",
                   "items": [
@@ -753,8 +641,175 @@
                       ]
                     }
                   ]
+                },
+                "devices[].zoneTimeout",
+                "devices[].roomSensors"
+              ]
+            },
+            {
+              "type": "fieldset",
+              "title": "Spots, maps and scenes",
+              "description": "Switches to send the robot to a spot, load a map or run a scene of the app. The helpers above fill them in.",
+              "expandable": true,
+              "expanded": false,
+              "items": [
+                {
+                  "key": "devices[].goToSpots",
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "div",
+                      "displayFlex": true,
+                      "flex-direction": "row",
+                      "items": [
+                        {
+                          "key": "devices[].goToSpots[].name",
+                          "flex": "4 4 200px",
+                          "notitle": true,
+                          "placeholder": "Name"
+                        },
+                        {
+                          "key": "devices[].goToSpots[].x",
+                          "flex": "1 1 80px",
+                          "notitle": true,
+                          "placeholder": "x"
+                        },
+                        {
+                          "key": "devices[].goToSpots[].y",
+                          "flex": "1 1 80px",
+                          "notitle": true,
+                          "placeholder": "y"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "devices[].goToSpotWord",
+                {
+                  "key": "devices[].maps",
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "div",
+                      "displayFlex": true,
+                      "flex-direction": "row",
+                      "items": [
+                        {
+                          "key": "devices[].maps[].name",
+                          "flex": "4 4 200px",
+                          "notitle": true,
+                          "placeholder": "Name"
+                        },
+                        {
+                          "key": "devices[].maps[].id",
+                          "flex": "1 1 80px",
+                          "notitle": true,
+                          "placeholder": "Floor"
+                        },
+                        {
+                          "key": "devices[].maps[].savedAt",
+                          "flex": "2 2 160px",
+                          "notitle": true,
+                          "placeholder": "Backup"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "devices[].mapWord",
+                {
+                  "key": "devices[].scenes",
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "div",
+                      "displayFlex": true,
+                      "flex-direction": "row",
+                      "items": [
+                        {
+                          "key": "devices[].scenes[].name",
+                          "flex": "4 4 200px",
+                          "notitle": true,
+                          "placeholder": "Name"
+                        },
+                        {
+                          "key": "devices[].scenes[].id",
+                          "flex": "2 2 160px",
+                          "notitle": true,
+                          "placeholder": "Scene id"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "devices[].goTo",
+                "devices[].goToWord",
+                {
+                  "type": "flex",
+                  "flex-flow": "row wrap",
+                  "items": ["devices[].goToX", "devices[].goToY"]
                 }
               ]
+            },
+            {
+              "type": "fieldset",
+              "title": "Dock, water and mop",
+              "description": "What the dock and the water box can do. Each one only works on the models that have it.",
+              "expandable": true,
+              "expanded": false,
+              "items": [
+                "devices[].dock",
+                "devices[].goToDock",
+                "devices[].goToDockWord",
+                "devices[].waterBox",
+                "devices[].waterTankEmpty",
+                "devices[].dustBin",
+                "devices[].dustCollection",
+                "devices[].mopWash",
+                "devices[].mopDrying"
+              ]
+            },
+            {
+              "type": "fieldset",
+              "title": "More switches and sensors",
+              "description": "E.g. for notifications and automations.",
+              "expandable": true,
+              "expanded": false,
+              "items": [
+                "devices[].cleaningSensor",
+                "devices[].errorSensor",
+                "devices[].maintenanceSensor",
+                "devices[].pause",
+                "devices[].pauseWord",
+                "devices[].findMe",
+                "devices[].findMeWord"
+              ]
+            },
+            {
+              "type": "fieldset",
+              "title": "Do Not Disturb",
+              "description": "Roborock only.",
+              "expandable": true,
+              "expanded": false,
+              "items": [
+                "devices[].doNotDisturb",
+                "devices[].doNotDisturbWord",
+                {
+                  "type": "flex",
+                  "flex-flow": "row wrap",
+                  "items": [
+                    "devices[].doNotDisturbStart",
+                    "devices[].doNotDisturbEnd"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "fieldset",
+              "title": "Logging",
+              "expandable": true,
+              "expanded": false,
+              "items": ["devices[].debug", "devices[].silent"]
             }
           ]
         }
