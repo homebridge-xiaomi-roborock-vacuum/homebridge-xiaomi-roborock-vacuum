@@ -18,8 +18,10 @@ import {
   type MapPoint,
   type QrCode,
   type RoborockMap,
+  type ModelSupportLevel,
 } from "node-miio";
 import { readLegacyConfig, removeLegacyBlocks } from "./legacy.js";
+import { speedsDocUrl } from "../docs/speeds_doc.js";
 
 /** The payload of every request: where the session is (the platform's `cloud` option) */
 export interface CloudRequest {
@@ -83,7 +85,15 @@ export interface MapsResponse {
 }
 
 /** What the handlers use from node-miio (replaced in the tests) */
+/** How well a model is supported, shown next to it in the device lists */
+export interface Support {
+  level: ModelSupportLevel;
+  /** Its fan speeds and water levels in docs/speeds-and-modes.md */
+  docs?: string;
+}
+
 export interface HandlerDeps {
+  modelSupport(model: string): Promise<{ level: ModelSupportLevel }>;
   loadSession(file?: string): Promise<CloudSession | undefined>;
   saveSession(session: CloudSession, file?: string): Promise<void>;
   deleteSession(file?: string): Promise<void>;
@@ -165,6 +175,7 @@ export interface RoborockRequest {
 }
 
 const defaultDeps: HandlerDeps = {
+  modelSupport: (model) => miio.modelSupport(model),
   loadSession,
   saveSession,
   deleteSession,
@@ -255,6 +266,21 @@ export function createHandlers(
   function getConfigPath() {
     if (!configPath) throw new Error("Homebridge's config file is unknown.");
     return configPath;
+  }
+
+  /**
+   * @param model The model
+   * @returns How well it's supported, or `undefined` if unknown (the list doesn't fail because of it)
+   */
+  async function supportOf(model: string | undefined) {
+    if (!model) return undefined;
+    try {
+      const { level } = await deps.modelSupport(model);
+      const docs = level === "unsupported" ? undefined : speedsDocUrl(model);
+      return docs ? { level, docs } : { level };
+    } catch {
+      return undefined;
+    }
   }
 
   /** The account's devices, by session and server: listing them takes a few requests per server */
@@ -369,17 +395,22 @@ export function createHandlers(
       const cache = deviceCache(request, cloud);
       cache.clear();
       const devices = await cache.list();
-      return devices
-        .filter(({ model }) => model.includes("vacuum"))
-        .map(({ did, name, model, token, localip, server, isOnline }) => ({
-          did,
-          name,
-          model,
-          token,
-          ip: localip,
-          server,
-          isOnline,
-        }));
+      return Promise.all(
+        devices
+          .filter(({ model }) => model.includes("vacuum"))
+          .map(
+            async ({ did, name, model, token, localip, server, isOnline }) => ({
+              did,
+              name,
+              model,
+              token,
+              ip: localip,
+              server,
+              isOnline,
+              support: await supportOf(model),
+            })
+          )
+      );
     },
 
     "/roborock/status": async (request: RoborockRequest) => {
@@ -430,26 +461,29 @@ export function createHandlers(
       );
       if (!session) throw new Error("Log in to your Roborock account first.");
       const devices = await deps.getRoborockDevices(session);
-      return devices.map(
-        ({
-          duid,
-          name,
-          model,
-          productName,
-          protocolVersion,
-          online,
-          shared,
-        }) => ({
-          duid,
-          name,
-          model,
-          productName,
-          protocolVersion,
-          online,
-          shared,
-          // The protocols node-miio can control
-          supported: /^(1\.0|L01)$/.test(protocolVersion),
-        })
+      return Promise.all(
+        devices.map(
+          async ({
+            duid,
+            name,
+            model,
+            productName,
+            protocolVersion,
+            online,
+            shared,
+          }) => ({
+            duid,
+            name,
+            model,
+            productName,
+            protocolVersion,
+            online,
+            shared,
+            // The protocols node-miio can control
+            supported: /^(1\.0|L01)$/.test(protocolVersion),
+            support: await supportOf(model),
+          })
+        )
       );
     },
 

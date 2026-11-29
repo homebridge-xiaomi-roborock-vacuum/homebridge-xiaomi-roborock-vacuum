@@ -2,6 +2,8 @@
 
 ## Next
 
+- [Feature] Settings page: the vacuums found in your Xiaomi or Roborock account show how well their model is supported: supported (with a link to its fan speeds), supported from its MIoT spec, should work (not confirmed on that model), or not supported yet (with a link to request it). node-miio `modelSupport()` ([afharo/node-miio#91](https://github.com/afharo/node-miio/pull/91)).
+
 ## 1.10.2
 
 - [Bug] Roborock app account: logging in from a phone failed with `Login failed: Ask for a code first.` Homebridge restarts the settings page's server when its connection drops (e.g. switching to the mail app to read the code), and the code request was lost. The page now keeps it. node-miio `0.20.0` ([#1350](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1350), [afharo/node-miio#89](https://github.com/afharo/node-miio/pull/89)).

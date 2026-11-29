@@ -16,6 +16,14 @@
   .xrv-muted {
     opacity: 0.75;
   }
+  .xrv-support {
+    display: block;
+    font-size: 0.8rem;
+  }
+  /* Bootstrap's warning yellow is hard to read on a light background; this amber reads on both themes */
+  .xrv-support-brand {
+    color: #a86b00;
+  }
   .xrv-qr img {
     width: 220px;
     height: 220px;
@@ -509,6 +517,52 @@
       return node;
     }
 
+    function link(text, href) {
+      const node = el("a", text);
+      node.href = href;
+      node.target = "_blank";
+      node.rel = "noopener";
+      return node;
+    }
+
+    const REQUEST_SUPPORT_URL =
+      "https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/issues/new?template=feature_or_model.yml";
+
+    /**
+     * The model of a listed vacuum, with how well it's supported (from node-miio's `modelSupport()`).
+     * `support` is undefined when it couldn't be checked: only the model is shown.
+     */
+    function modelCell(cell, label, support) {
+      cell.append(document.createTextNode(label));
+      if (!support) return;
+      const note = el("small", undefined, "xrv-support");
+      const docs = support.docs && link("fan speeds", support.docs);
+      switch (support.level) {
+        case "known":
+          note.classList.add("text-success");
+          note.append("✓ Supported");
+          if (docs) note.append(" · ", docs);
+          break;
+        case "miot":
+          note.classList.add("text-success");
+          note.append("✓ Supported (its modes come from its MIoT spec)");
+          break;
+        case "brand":
+          note.classList.add("xrv-support-brand");
+          note.append("◐ Should work, not confirmed on this model");
+          if (docs) note.append(" · ", docs);
+          note.append(" · ", link("tell us how it goes", REQUEST_SUPPORT_URL));
+          break;
+        default:
+          note.classList.add("text-danger");
+          note.append(
+            "✕ Not supported yet · ",
+            link("request support", REQUEST_SUPPORT_URL)
+          );
+      }
+      cell.append(note);
+    }
+
     // ---------- Login ----------
     // The map card needs one of the accounts: the Xiaomi Cloud or the Roborock app's
     let xiaomiLoggedIn = false;
@@ -608,7 +662,7 @@
       for (const device of devices) {
         const row = body.insertRow();
         row.insertCell().textContent = device.name;
-        row.insertCell().textContent = device.model;
+        modelCell(row.insertCell(), device.model, device.support);
         row.insertCell().textContent = device.ip || "unknown";
         const actions = row.insertCell();
         const configured = platformBlock().devices.find(
@@ -780,9 +834,14 @@
       for (const device of devices) {
         const row = body.insertRow();
         row.insertCell().textContent = device.name;
-        row.insertCell().textContent = device.productName
-          ? `${device.productName} (${device.model})`
-          : device.model || "unknown";
+        modelCell(
+          row.insertCell(),
+          device.productName
+            ? `${device.productName} (${device.model})`
+            : device.model || "unknown",
+          // A protocol node-miio can't speak says so in the last column
+          device.supported ? device.support : undefined
+        );
         row.insertCell().textContent =
           device.online === false ? "Offline" : "Online";
         const actions = row.insertCell();

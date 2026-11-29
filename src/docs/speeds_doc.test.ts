@@ -2,7 +2,12 @@ import { describe, test, expect } from "vitest";
 import fs from "node:fs";
 import { format } from "prettier";
 import { resolveVacuumModes, vacuumModels } from "node-miio";
-import { FIRMWARE_VARIANTS, renderSpeedsDoc } from "./speeds_doc.js";
+import {
+  FIRMWARE_VARIANTS,
+  renderSpeedsDoc,
+  SPEEDS_DOC_URL,
+  speedsDocUrl,
+} from "./speeds_doc.js";
 
 describe("docs/speeds-and-modes.md", () => {
   test("is up to date with the code (run `npm run docs:speeds` after changing the speeds or the clean modes)", async () => {
@@ -48,5 +53,27 @@ describe("docs/speeds-and-modes.md", () => {
       );
       expect(changing).toEqual(Object.keys(FIRMWARE_VARIANTS));
     });
+  });
+});
+
+describe("speedsDocUrl", () => {
+  test("links to the model's section, which is in the page", () => {
+    const page = renderSpeedsDoc();
+    for (const model of ["roborock.vacuum.a65", "roborock.vacuum.zz99"]) {
+      const url = speedsDocUrl(model);
+      expect(url?.startsWith(`${SPEEDS_DOC_URL}#`)).toBe(true);
+      // The index links to every section with the same anchor
+      expect(page).toContain(`](${url?.slice(SPEEDS_DOC_URL.length)})`);
+    }
+    expect(speedsDocUrl("roborock.vacuum.a65")).toBe(
+      `${SPEEDS_DOC_URL}#roborockvacuuma65--roborock-s7-max-ultra`
+    );
+    expect(speedsDocUrl("roborock.vacuum.zz99")).toBe(
+      `${SPEEDS_DOC_URL}#other-models-default`
+    );
+  });
+
+  test("other brands' modes come from node-miio: no section", () => {
+    expect(speedsDocUrl("dreame.vacuum.p2008")).toBeUndefined();
   });
 });
