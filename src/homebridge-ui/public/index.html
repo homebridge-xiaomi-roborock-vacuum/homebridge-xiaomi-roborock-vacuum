@@ -82,6 +82,22 @@
   .xrv-table th {
     vertical-align: middle;
   }
+  /* Homebridge's theme greys out every table cell (\`td { color: #999 !important }\`): these read like the rest of the page */
+  .xrv-table td {
+    color: inherit !important;
+  }
+  .xrv-section {
+    margin: 1.5rem 0 0.25rem;
+  }
+  .xrv-section:first-of-type {
+    margin-top: 0;
+  }
+  .xrv-section-intro {
+    margin-bottom: 0.75rem;
+  }
+  .xrv-accounts .xrv-card {
+    height: calc(100% - 1rem);
+  }
 </style>
 
 <div class="card xrv-card border-warning" id="legacy-card" hidden>
@@ -107,38 +123,114 @@
   </div>
 </div>
 
-<div class="card xrv-card">
-  <div class="card-body">
-    <h5 class="card-title">
-      <img
-        class="xrv-app-icon"
-        src="images/xiaomi-home.png"
-        alt="Xiaomi Home app"
-      />Xiaomi Cloud (optional)
-    </h5>
-    <p class="xrv-muted">
-      For the vacuums paired with the <strong>Mi Home</strong> (Xiaomi Home)
-      app. Log in to get your vacuums' tokens, see their map to name the rooms,
-      and (with the "Xiaomi Cloud" option below) know which room they're
-      cleaning. Your password is never needed: scan a QR code with the Mi Home
-      app.
-    </p>
-    <p id="cloud-status" class="mb-2">Checking…</p>
-    <div class="xrv-qr mb-2" id="qr" hidden>
-      <p>Scan this QR code with the <strong>Mi Home</strong> app:</p>
-      <img id="qr-image" alt="QR code to log in to the Xiaomi Cloud" />
-      <p class="mt-2 xrv-muted">
-        Or open <a id="qr-link" target="_blank" rel="noopener">this page</a>.
-      </p>
+<h4 class="xrv-section">1. Your accounts</h4>
+<p class="xrv-muted xrv-section-intro">
+  Optional: log in to the app your vacuums are paired with to find them and add
+  them in one click (no need to look for their tokens), and to use the helpers
+  below. You can also fill in a vacuum's IP and token by hand in its settings.
+</p>
+<div class="row xrv-accounts">
+  <div class="col-md-6">
+    <div class="card xrv-card">
+      <div class="card-body">
+        <h5 class="card-title">
+          <img
+            class="xrv-app-icon"
+            src="images/xiaomi-home.png"
+            alt="Xiaomi Home app"
+          />Xiaomi Cloud
+        </h5>
+        <p class="xrv-muted">
+          For the vacuums paired with the <strong>Mi Home</strong> (Xiaomi Home)
+          app. Log in to get your vacuums' tokens, see their map to name the
+          rooms, and (with the "Xiaomi Cloud" option below) know which room
+          they're cleaning. Your password is never needed: scan a QR code with
+          the Mi Home app.
+        </p>
+        <p id="cloud-status" class="mb-2">Checking…</p>
+        <div class="xrv-qr mb-2" id="qr" hidden>
+          <p>Scan this QR code with the <strong>Mi Home</strong> app:</p>
+          <img id="qr-image" alt="QR code to log in to the Xiaomi Cloud" />
+          <p class="mt-2 xrv-muted">
+            Or open
+            <a id="qr-link" target="_blank" rel="noopener">this page</a>.
+          </p>
+        </div>
+        <button type="button" class="btn btn-primary" id="login" hidden>
+          Log in with a QR code
+        </button>
+        <button type="button" class="btn btn-secondary" id="logout" hidden>
+          Log out
+        </button>
+      </div>
     </div>
-    <button type="button" class="btn btn-primary" id="login" hidden>
-      Log in with a QR code
-    </button>
-    <button type="button" class="btn btn-secondary" id="logout" hidden>
-      Log out
-    </button>
+  </div>
+  <div class="col-md-6">
+    <div class="card xrv-card">
+      <div class="card-body">
+        <h5 class="card-title">
+          <img
+            class="xrv-app-icon"
+            src="images/roborock.png"
+            alt="Roborock app"
+          />Roborock app account (experimental)
+        </h5>
+        <p class="xrv-muted">
+          For the vacuums paired with the <strong>Roborock app</strong> instead
+          of Mi Home. Log in with the email of your Roborock account: Roborock
+          emails you a code. Your password is never needed.
+        </p>
+        <p id="roborock-status" class="mb-2">Checking…</p>
+        <div id="roborock-login" hidden>
+          <div class="xrv-row">
+            <input
+              type="email"
+              class="form-control"
+              id="roborock-email"
+              placeholder="Email of your Roborock account"
+              autocomplete="email"
+            />
+            <button
+              type="button"
+              class="btn btn-primary"
+              id="roborock-send-code"
+            >
+              Send me a code
+            </button>
+          </div>
+          <div class="xrv-row" id="roborock-code-row" hidden>
+            <input
+              type="text"
+              class="form-control"
+              id="roborock-code"
+              placeholder="Code from the email"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+            />
+            <button type="button" class="btn btn-primary" id="roborock-log-in">
+              Log in
+            </button>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="btn btn-secondary"
+          id="roborock-logout"
+          hidden
+        >
+          Log out
+        </button>
+      </div>
+    </div>
   </div>
 </div>
+
+<p class="xrv-trademarks">
+  Xiaomi, Xiaomi Home, Mi Home, Roborock and their logos are trademarks of their
+  respective owners. They're shown only to tell which app each section is for:
+  this plugin is an independent project, not affiliated with, endorsed or
+  sponsored by Xiaomi or Roborock.
+</p>
 
 <div class="card xrv-card" id="devices-card" hidden>
   <div class="card-body">
@@ -165,54 +257,6 @@
         <tbody></tbody>
       </table>
     </div>
-  </div>
-</div>
-
-<div class="card xrv-card">
-  <div class="card-body">
-    <h5 class="card-title">
-      <img
-        class="xrv-app-icon"
-        src="images/roborock.png"
-        alt="Roborock app"
-      />Roborock app account (optional, experimental)
-    </h5>
-    <p class="xrv-muted">
-      For the vacuums paired with the <strong>Roborock app</strong> instead of
-      Mi Home. Log in with the email of your Roborock account: Roborock emails
-      you a code. Your password is never needed.
-    </p>
-    <p id="roborock-status" class="mb-2">Checking…</p>
-    <div id="roborock-login" hidden>
-      <div class="xrv-row">
-        <input
-          type="email"
-          class="form-control"
-          id="roborock-email"
-          placeholder="Email of your Roborock account"
-          autocomplete="email"
-        />
-        <button type="button" class="btn btn-primary" id="roborock-send-code">
-          Send me a code
-        </button>
-      </div>
-      <div class="xrv-row" id="roborock-code-row" hidden>
-        <input
-          type="text"
-          class="form-control"
-          id="roborock-code"
-          placeholder="Code from the email"
-          inputmode="numeric"
-          autocomplete="one-time-code"
-        />
-        <button type="button" class="btn btn-primary" id="roborock-log-in">
-          Log in
-        </button>
-      </div>
-    </div>
-    <button type="button" class="btn btn-secondary" id="roborock-logout" hidden>
-      Log out
-    </button>
   </div>
 </div>
 
@@ -252,155 +296,166 @@
   </div>
 </div>
 
-<div class="card xrv-card" id="map-card" hidden>
-  <div class="card-body">
-    <h5 class="card-title">Rooms, spots and zones from the map (Roborock)</h5>
-    <div class="form-inline mb-2">
-      <select class="form-control mr-2 mb-2" id="map-device"></select>
-      <button type="button" class="btn btn-primary mb-2" id="load-map">
-        Show the map
-      </button>
+<div id="helpers">
+  <h4 class="xrv-section">2. Helpers</h4>
+  <p class="xrv-muted xrv-section-intro">
+    They fill in your vacuums' settings below for you: pick a vacuum, choose
+    what you want, then click its <strong>Use these</strong> button. Nothing
+    changes until you click <strong>Save</strong>.
+  </p>
+  <p class="xrv-muted" id="helpers-empty">
+    Log in to one of your accounts above to use them.
+  </p>
+  <div class="card xrv-card" id="map-card" hidden>
+    <div class="card-body">
+      <h5 class="card-title">Rooms, spots and zones from the map (Roborock)</h5>
+      <div class="form-inline mb-2">
+        <select class="form-control mr-2 mb-2" id="map-device"></select>
+        <button type="button" class="btn btn-primary mb-2" id="load-map">
+          Show the map
+        </button>
+      </div>
+      <div id="map-tools" hidden>
+        <div class="btn-group btn-group-sm mb-2" role="group" id="map-modes">
+          <button
+            type="button"
+            class="btn btn-secondary active"
+            data-mode="rooms"
+          >
+            Rooms
+          </button>
+          <button type="button" class="btn btn-secondary" data-mode="spots">
+            "Go to" spots
+          </button>
+          <button type="button" class="btn btn-secondary" data-mode="zones">
+            Zones
+          </button>
+        </div>
+        <div class="alert alert-info xrv-note" data-for="rooms">
+          <strong>Click a room</strong> (or use the list) to name it: the names
+          become the room cleaning switches. Tick <strong>2x</strong> /
+          <strong>3x</strong> to also get "Kitchen 2x" switches, which clean the
+          room 2 or 3 times (you can rename them in the Home app).
+          <ul>
+            <li>
+              The robot takes <strong>one count for the whole run</strong>: if
+              you turn on rooms with different counts together, the highest
+              applies to all of them.
+            </li>
+            <li>Roborock robots clean a room at most 3 times in a row.</li>
+            <li>
+              Some older firmwares don't support repeating: the switch then logs
+              an error.
+            </li>
+          </ul>
+        </div>
+        <div class="alert alert-info xrv-note" data-for="spots" hidden>
+          <strong>Click on the map</strong> to add a spot, and name it. Each
+          spot becomes a "go to …" switch: on sends the robot there, off sends
+          it back to the dock.
+          <ul>
+            <li>
+              Pick spots the robot can reach: it stops if the way is blocked.
+            </li>
+            <li>
+              The coordinates belong to this map: if the robot's map is reset or
+              created again, pick the spots again.
+            </li>
+          </ul>
+        </div>
+        <div class="alert alert-info xrv-note" data-for="zones" hidden>
+          <strong>Drag on the map</strong> to draw a zone, and name it. Each
+          zone becomes a switch that cleans that area, 1 to 3 times.
+          <ul>
+            <li>
+              Zones that come from your config with several rectangles keep all
+              of them.
+            </li>
+            <li>
+              The coordinates belong to this map: if the robot's map is reset or
+              created again, draw the zones again.
+            </li>
+          </ul>
+        </div>
+        <p class="xrv-muted small mb-1">
+          This is the last map the robot saved in the Xiaomi Cloud.
+        </p>
+      </div>
+      <div class="xrv-map mb-2"><canvas id="map" hidden></canvas></div>
+      <div data-for="rooms" data-panel>
+        <div class="xrv-rooms" id="rooms"></div>
+        <button type="button" class="btn btn-primary" id="save-rooms" hidden>
+          Use these rooms
+        </button>
+      </div>
+      <div data-for="spots" data-panel hidden>
+        <div id="spots"></div>
+        <button type="button" class="btn btn-primary" id="save-spots">
+          Use these spots
+        </button>
+      </div>
+      <div data-for="zones" data-panel hidden>
+        <div id="zones"></div>
+        <button type="button" class="btn btn-primary" id="save-zones">
+          Use these zones
+        </button>
+      </div>
     </div>
-    <div id="map-tools" hidden>
-      <div class="btn-group btn-group-sm mb-2" role="group" id="map-modes">
-        <button
-          type="button"
-          class="btn btn-secondary active"
-          data-mode="rooms"
-        >
-          Rooms
-        </button>
-        <button type="button" class="btn btn-secondary" data-mode="spots">
-          "Go to" spots
-        </button>
-        <button type="button" class="btn btn-secondary" data-mode="zones">
-          Zones
-        </button>
-      </div>
-      <div class="alert alert-info xrv-note" data-for="rooms">
-        <strong>Click a room</strong> (or use the list) to name it: the names
-        become the room cleaning switches. Tick <strong>2x</strong> /
-        <strong>3x</strong> to also get "Kitchen 2x" switches, which clean the
-        room 2 or 3 times (you can rename them in the Home app).
-        <ul>
-          <li>
-            The robot takes <strong>one count for the whole run</strong>: if you
-            turn on rooms with different counts together, the highest applies to
-            all of them.
-          </li>
-          <li>Roborock robots clean a room at most 3 times in a row.</li>
-          <li>
-            Some older firmwares don't support repeating: the switch then logs
-            an error.
-          </li>
-        </ul>
-      </div>
-      <div class="alert alert-info xrv-note" data-for="spots" hidden>
-        <strong>Click on the map</strong> to add a spot, and name it. Each spot
-        becomes a "go to …" switch: on sends the robot there, off sends it back
-        to the dock.
-        <ul>
-          <li>
-            Pick spots the robot can reach: it stops if the way is blocked.
-          </li>
-          <li>
-            The coordinates belong to this map: if the robot's map is reset or
-            created again, pick the spots again.
-          </li>
-        </ul>
-      </div>
-      <div class="alert alert-info xrv-note" data-for="zones" hidden>
-        <strong>Drag on the map</strong> to draw a zone, and name it. Each zone
-        becomes a switch that cleans that area, 1 to 3 times.
-        <ul>
-          <li>
-            Zones that come from your config with several rectangles keep all of
-            them.
-          </li>
-          <li>
-            The coordinates belong to this map: if the robot's map is reset or
-            created again, draw the zones again.
-          </li>
-        </ul>
-      </div>
-      <p class="xrv-muted small mb-1">
-        This is the last map the robot saved in the Xiaomi Cloud.
+  </div>
+
+  <div class="card xrv-card" id="maps-card" hidden>
+    <div class="card-body">
+      <h5 class="card-title">Maps (Roborock)</h5>
+      <p class="xrv-muted mb-2">
+        A switch per map: turning it on loads that map, e.g. one per floor, or
+        an older map saved by the robot (when it learned a closed door as a
+        wall). Robots with multi-floor maps list their floors; the others (e.g.
+        S5) list the backups of their last maps, if "Map saving" is on in the
+        app.
       </p>
+      <div class="form-inline mb-2">
+        <select class="form-control mr-2 mb-2" id="maps-device"></select>
+        <button type="button" class="btn btn-primary mb-2" id="load-maps">
+          Read the robot's maps
+        </button>
+      </div>
+      <div id="maps-tools" hidden>
+        <div id="maps-list"></div>
+        <button type="button" class="btn btn-primary" id="save-maps">
+          Use these maps
+        </button>
+      </div>
     </div>
-    <div class="xrv-map mb-2"><canvas id="map" hidden></canvas></div>
-    <div data-for="rooms" data-panel>
-      <div class="xrv-rooms" id="rooms"></div>
-      <button type="button" class="btn btn-primary" id="save-rooms" hidden>
-        Use these rooms
-      </button>
-    </div>
-    <div data-for="spots" data-panel hidden>
-      <div id="spots"></div>
-      <button type="button" class="btn btn-primary" id="save-spots">
-        Use these spots
-      </button>
-    </div>
-    <div data-for="zones" data-panel hidden>
-      <div id="zones"></div>
-      <button type="button" class="btn btn-primary" id="save-zones">
-        Use these zones
-      </button>
+  </div>
+
+  <div class="card xrv-card" id="scenes-card" hidden>
+    <div class="card-body">
+      <h5 class="card-title">Scenes of the app</h5>
+      <p class="xrv-muted mb-2">
+        A switch per scene: turning it on runs it in the app's cloud. Robots of
+        the Roborock app list their routines; robots of the Xiaomi Home app list
+        the manual scenes ("Tap to run") that use them.
+      </p>
+      <div class="form-inline mb-2">
+        <select class="form-control mr-2 mb-2" id="scenes-device"></select>
+        <button type="button" class="btn btn-primary mb-2" id="load-scenes">
+          Read the scenes
+        </button>
+      </div>
+      <div id="scenes-tools" hidden>
+        <div id="scenes-list"></div>
+        <button type="button" class="btn btn-primary" id="save-scenes">
+          Use these scenes
+        </button>
+      </div>
     </div>
   </div>
 </div>
 
-<div class="card xrv-card" id="maps-card" hidden>
-  <div class="card-body">
-    <h5 class="card-title">Maps (Roborock)</h5>
-    <p class="xrv-muted mb-2">
-      A switch per map: turning it on loads that map, e.g. one per floor, or an
-      older map saved by the robot (when it learned a closed door as a wall).
-      Robots with multi-floor maps list their floors; the others (e.g. S5) list
-      the backups of their last maps, if "Map saving" is on in the app.
-    </p>
-    <div class="form-inline mb-2">
-      <select class="form-control mr-2 mb-2" id="maps-device"></select>
-      <button type="button" class="btn btn-primary mb-2" id="load-maps">
-        Read the robot's maps
-      </button>
-    </div>
-    <div id="maps-tools" hidden>
-      <div id="maps-list"></div>
-      <button type="button" class="btn btn-primary" id="save-maps">
-        Use these maps
-      </button>
-    </div>
-  </div>
-</div>
-
-<div class="card xrv-card" id="scenes-card" hidden>
-  <div class="card-body">
-    <h5 class="card-title">Scenes of the app</h5>
-    <p class="xrv-muted mb-2">
-      A switch per scene: turning it on runs it in the app's cloud. Robots of
-      the Roborock app list their routines; robots of the Xiaomi Home app list
-      the manual scenes ("Tap to run") that use them.
-    </p>
-    <div class="form-inline mb-2">
-      <select class="form-control mr-2 mb-2" id="scenes-device"></select>
-      <button type="button" class="btn btn-primary mb-2" id="load-scenes">
-        Read the scenes
-      </button>
-    </div>
-    <div id="scenes-tools" hidden>
-      <div id="scenes-list"></div>
-      <button type="button" class="btn btn-primary" id="save-scenes">
-        Use these scenes
-      </button>
-    </div>
-  </div>
-</div>
-
-<p class="xrv-trademarks mt-3">
-  Xiaomi, Xiaomi Home, Mi Home, Roborock and their logos are trademarks of their
-  respective owners. They're shown only to tell which app each section is for:
-  this plugin is an independent project, not affiliated with, endorsed or
-  sponsored by Xiaomi or Roborock.
+<h4 class="xrv-section">3. Your vacuums' settings</h4>
+<p class="xrv-muted xrv-section-intro">
+  Further down: one block per vacuum, with its connection first and its options
+  grouped in sections. Click <strong>Save</strong> to apply them.
 </p>
 
 <script>
@@ -425,6 +480,20 @@
     let currentMap; // { map, device, crop, scale, colors, spots, zones… }
     let mode = "rooms"; // rooms | spots | zones
     let drag; // { from, to } while drawing a zone
+
+    // ---------- Sections ----------
+    // Each helper shows when it can be used: until then, a hint to log in
+    const HELPER_CARDS = ["map-card", "maps-card", "scenes-card"];
+    function refreshHelpers() {
+      $("helpers-empty").hidden = HELPER_CARDS.some((id) => !$(id).hidden);
+    }
+    const helpersObserver = new MutationObserver(refreshHelpers);
+    for (const id of HELPER_CARDS) {
+      helpersObserver.observe($(id), {
+        attributes: true,
+        attributeFilter: ["hidden"],
+      });
+    }
 
     // ---------- Config ----------
     function platformBlock() {
