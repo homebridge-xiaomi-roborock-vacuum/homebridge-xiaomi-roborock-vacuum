@@ -7,7 +7,7 @@ automated tests, and your device is the only way to know if they really work. So
 - [Become a beta tester](#become-a-beta-tester)
 - [Request support for a model or a feature](#request-support-for-a-model-or-a-feature)
 - [Report a bug](#report-a-bug)
-- [How-to](#how-to): debug logs, raw captures with the `miio-vacuum` CLI, removing private data
+- [How-to](#how-to): debug logs, raw captures with the `node-miio` CLI, removing private data
 - [Contributing code](#contributing-code)
 
 ## Become a beta tester
@@ -55,19 +55,17 @@ Open an issue with:
 
 ### Raw captures
 
-The plugin ships the `miio-vacuum` CLI (from [node-miio](https://github.com/afharo/node-miio)). Run it on the machine
-where Homebridge runs (in the Homebridge UI: ⋮ → _Terminal_), with your vacuum's IP and token:
+Use the [node-miio](https://github.com/afharo/node-miio) CLI, the library the plugin is built on. Run it with `npx` on the
+machine where Homebridge runs (in the Homebridge UI: ⋮ → _Terminal_), with your vacuum's IP and token:
 
 ```sh
 # Roborock (roborock.vacuum.*, rockrobo.vacuum.*): the full status
-miio-vacuum protocol call <ip> get_status --token <token>
-miio-vacuum protocol call <ip> get_consumable --token <token>
+npx node-miio protocol call <ip> get_status --token <token>
+npx node-miio protocol call <ip> get_consumable --token <token>
 
 # Any other brand (Dreame, Viomi, Xiaomi, ijai…): the spec describing what your model supports
-miio-vacuum spec <model>
+npx node-miio spec <model>
 ```
-
-If `miio-vacuum` isn't found, run `npx miio-vacuum ...` from the Homebridge folder (usually `/var/lib/homebridge`), where the plugin is installed.
 
 ### Remove private data before posting
 

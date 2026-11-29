@@ -38,8 +38,8 @@ body:
     attributes:
       label: Raw status
       description: |
-        Roborock: `miio-vacuum protocol call <ip> get_status --token <token>`, ideally twice: before and after doing the action in the app.
-        Other brands: `miio-vacuum spec <model>`.
+        Roborock: `npx node-miio protocol call <ip> get_status --token <token>`, ideally twice: before and after doing the action in the app.
+        Other brands: `npx node-miio spec <model>`.
       render: json
     validations:
       required: true
