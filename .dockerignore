@@ -4,4 +4,5 @@ dist
 coverage
 persist
 docker/homebridge
+docker/demo-data
 **/.DS_Store

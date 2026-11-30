@@ -27,6 +27,8 @@ npm run lint    # prettier --check .
 npm test        # vitest (not type-checked: `npm run build` is)
 npm run build   # tsc (type-checks everything, tests included)
 npm run docker  # a real Homebridge (UI on :8581) running this working copy, see docker/README.md
+npm run docker:demo       # the settings page with made-up accounts, vacuums and map (UI on :8583)
+npm run docs:screenshots  # regenerates images/settings/ from the demo (needs Docker and Chrome)
 node dist/bin/miio-vacuum.js --help   # the CLI is a thin wrapper around node-miio's
 ```
 
@@ -52,6 +54,9 @@ node dist/bin/miio-vacuum.js --help   # the CLI is a thin wrapper around node-mi
   (`vacuumActivity`: one per Matter operational state, used by `toOperationalState`). Don't match state names here:
   node-miio reports one of its `VACUUM_STATES`, or `unknown-<code>` (the device manager warns about those, with a
   pre-filled issue link, and Matter shows them as stopped). Translate new statuses in node-miio.
+- The settings page's demo mode (`XRV_UI_DEMO=1`, `src/homebridge-ui/demo_deps.ts`) replaces the accounts, vacuums,
+  map and robot with made-up ones. After changing the page, run `npm run docs:screenshots` and check the images in
+  `images/settings/` (used by `docs/settings-page.md` and the README).
 - `docs/speeds-and-modes.md` is generated from the code (`src/docs/speeds_doc.ts`): run `npm run docs:speeds` after
   changing the fan speeds, water levels or Matter clean modes. A test fails while it's out of date.
 - The plugin is an ES module (`"type": "module"`, Homebridge loads it with `import()`): relative imports end in `.js`,

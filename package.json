@@ -58,7 +58,9 @@
     "lint:fix": "prettier --write .",
     "test": "vitest run",
     "docker": "docker compose -f docker/docker-compose.yml up --build",
-    "docs:speeds": "npm run build && node -e \"require('node:fs').writeFileSync('docs/speeds-and-modes.md', require('./dist/docs/speeds_doc').renderSpeedsDoc())\" && prettier --write docs/speeds-and-modes.md"
+    "docker:demo": "node docker/demo.mjs",
+    "docs:speeds": "npm run build && node -e \"require('node:fs').writeFileSync('docs/speeds-and-modes.md', require('./dist/docs/speeds_doc').renderSpeedsDoc())\" && prettier --write docs/speeds-and-modes.md",
+    "docs:screenshots": "node docker/demo.mjs --screenshots"
   },
   "dependencies": {
     "@homebridge/plugin-ui-utils": "^2.3.0",

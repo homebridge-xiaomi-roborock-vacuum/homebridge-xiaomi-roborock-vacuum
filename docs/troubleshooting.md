@@ -8,6 +8,10 @@ works with the default behaviour: try it. The newer (MIoT) models are driven by 
 shows what it resolves for your model. If the fan speeds or water levels are wrong, open an issue (or a PR in
 [node-miio](https://github.com/afharo/node-miio)) with the right ones.
 
+**Check a vacuum**: the [settings page](settings-page.md#3-your-vacuums-settings) connects to a vacuum with its
+settings, and tells what the plugin makes of it (its model's support, whether its fan speed and water level are in the
+plugin's tables). Its report is ready to paste in an issue.
+
 **It doesn't connect.** Check the IP and the token: this asks the robot for its model and firmware.
 
 ```sh
@@ -38,5 +42,6 @@ for these:
 - **`Cannot find module …/@matter/…`**: Homebridge's Matter packages are incomplete (e.g. after an interrupted update
   or a backup restore). Reinstall Homebridge.
 
-**Reporting an issue**: enable `debug` on the vacuum, and attach the logs. See [CONTRIBUTING.md](../CONTRIBUTING.md)
+**Reporting an issue**: paste the report of **Check a vacuum** (settings page), enable `debug` on the vacuum, and attach
+the logs. See [CONTRIBUTING.md](../CONTRIBUTING.md)
 for what to share when requesting a model or a feature.
