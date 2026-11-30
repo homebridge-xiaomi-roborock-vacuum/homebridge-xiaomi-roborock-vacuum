@@ -2,6 +2,7 @@
 
 ## Next
 
+- [Bug] Settings page, dark mode: the support notes of the listed vacuums and the marks of **Check a vacuum** were too dark to read on Homebridge's dark background ([#1361](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1361)).
 - [Chore] The settings page's docs, with screenshots of each part (light and dark), and the page's **demo mode**
   (`npm run docker:demo`): made-up accounts, vacuums and map, to try the page without an account or a robot. The
   screenshots are taken from it (`npm run docs:screenshots`) ([#1360](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1360)).

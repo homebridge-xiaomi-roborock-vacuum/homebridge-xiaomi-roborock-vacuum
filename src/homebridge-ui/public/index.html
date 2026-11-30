@@ -24,6 +24,26 @@
   .xrv-support-brand {
     color: #a86b00;
   }
+  /* On Homebridge's dark background (\`body.dark-mode\`), Bootstrap's green and red, the amber above and the theme's
+     purple links are too dark: lighter tones of the same colours, and a weight that reads at this size */
+  body.dark-mode .xrv-support,
+  body.dark-mode #check-results li > span {
+    font-weight: 400;
+  }
+  body.dark-mode .xrv-support.text-success,
+  body.dark-mode #check-results .text-success {
+    color: #75b798 !important;
+  }
+  body.dark-mode .xrv-support-brand {
+    color: #e0a84a;
+  }
+  body.dark-mode .xrv-support.text-danger,
+  body.dark-mode #check-results .text-danger {
+    color: #ea868f !important;
+  }
+  body.dark-mode .xrv-support a {
+    color: #b39ddb;
+  }
   .xrv-qr img {
     width: 220px;
     height: 220px;
