@@ -4,7 +4,7 @@
   "labels": ["dependencies"],
   "minimumReleaseAge": "7 days",
   "internalChecksFilter": "strict",
-  "platformAutomerge": false,
+  "automergeStrategy": "squash",
   "packageRules": [
     {
       "description": "Auto-merge patch and minor updates once CI passes (majors need a review)",
