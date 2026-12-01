@@ -38,7 +38,7 @@ the new version:
 ```
 
 ```sh
-npx prettier --check CHANGELOG.md
+npx oxfmt --check CHANGELOG.md
 git commit -am "Prepare for v$NEXT"
 git push -u upstream $NEXT       # needed: npm's postversion runs a bare `git push && git push --tags`
 ```

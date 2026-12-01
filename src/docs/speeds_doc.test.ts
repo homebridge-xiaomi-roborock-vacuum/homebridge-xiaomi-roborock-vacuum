@@ -1,6 +1,6 @@
 import { describe, test, expect } from "vitest";
 import fs from "node:fs";
-import { format } from "prettier";
+import { format } from "oxfmt";
 import { resolveVacuumModes, vacuumModels } from "node-miio";
 import {
   FIRMWARE_VARIANTS,
@@ -12,8 +12,17 @@ import {
 describe("docs/speeds-and-modes.md", () => {
   test("is up to date with the code (run `npm run docs:speeds` after changing the speeds or the clean modes)", async () => {
     const file = new URL("../../docs/speeds-and-modes.md", import.meta.url);
-    const expected = await format(renderSpeedsDoc(), { parser: "markdown" });
-    expect(fs.readFileSync(file, "utf8")).toBe(expected);
+    // Formatted like `npm run docs:speeds` does (oxfmt with the repo's config)
+    const { $schema: _, ignorePatterns: __, ...options } = JSON.parse(
+      fs.readFileSync(new URL("../../.oxfmtrc.json", import.meta.url), "utf8")
+    );
+    const { code, errors } = await format(
+      "speeds-and-modes.md",
+      renderSpeedsDoc(),
+      options
+    );
+    expect(errors).toEqual([]);
+    expect(fs.readFileSync(file, "utf8")).toBe(code);
   });
 
   test("shows the HomeKit slider ranges and the Matter modes (e.g. the Saros 20's SmartPlan)", () => {
