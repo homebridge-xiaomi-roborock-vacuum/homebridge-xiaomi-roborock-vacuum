@@ -161,8 +161,10 @@ async function openChrome() {
   const pending = new Map();
   ws.onmessage = ({ data }) => {
     const message = JSON.parse(data);
-    pending.get(message.id)?.(message);
+    const handler = pending.get(message.id);
+    if (typeof handler !== "function") return; // CDP event, not a reply
     pending.delete(message.id);
+    handler(message);
   };
   const send = (method, params = {}) =>
     new Promise((resolve, reject) => {
