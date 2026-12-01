@@ -62,7 +62,7 @@ export class ZonesService extends PluginServiceClass {
   }
 
   public get services(): Service[] {
-    return [...Object.values(this.zones)];
+    return Object.values(this.zones);
   }
 
   private createZone(definition: ZoneDefinition) {

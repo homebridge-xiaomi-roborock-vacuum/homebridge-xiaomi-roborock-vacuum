@@ -33,7 +33,7 @@ export class FindMeService extends PluginServiceClass {
     return this.service ? [this.service] : [];
   }
 
-  public async identify(newState: CharacteristicValue) {
+  public async identify(_newState: CharacteristicValue) {
     await this.deviceManager.ensureDevice("identify");
 
     this.log.info(`ACT identify | Find me - Hello!`);

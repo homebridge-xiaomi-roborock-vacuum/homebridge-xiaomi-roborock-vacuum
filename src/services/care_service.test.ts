@@ -72,7 +72,7 @@ describe("CareService", () => {
     test("the custom Care service characteristics call all getters", async () => {
       const service = careService.services[0];
       expect(service.characteristics).toHaveLength(5);
-      const [name, ...characteristics] = service.characteristics;
+      const [, ...characteristics] = service.characteristics;
       const onCallsHandlers = characteristics.map(
         (characteristic) => characteristic["getHandler"]
       );
@@ -137,7 +137,6 @@ describe("CareService", () => {
     });
 
     test("the fan's service characteristic calls all getters", async () => {
-      const fanService = fanServices.mock.results[0].value[0];
       expect(fanGetCaracteristicSpy.mock.results).toHaveLength(2);
       const onCallsHandlers = fanGetCaracteristicSpy.mock.results.map(
         ({ value }) => value.onGet.mock.calls[0][0]
@@ -150,7 +149,7 @@ describe("CareService", () => {
       for (const service of careService.services) {
         // Name, FilterChangeIndication, FilterLifeLevel and ResetFilterIndication (write only)
         expect(service.characteristics).toHaveLength(4);
-        const [name, ...characteristics] = service.characteristics;
+        const [, ...characteristics] = service.characteristics;
         const onCallsHandlers = characteristics
           .map((characteristic) => characteristic["getHandler"])
           .filter(Boolean);
@@ -164,7 +163,7 @@ describe("CareService", () => {
       for (const service of careService.services) {
         // Name, FilterChangeIndication, FilterLifeLevel and ResetFilterIndication (write only)
         expect(service.characteristics).toHaveLength(4);
-        const [name, ...characteristics] = service.characteristics;
+        const [, ...characteristics] = service.characteristics;
         const onCallsHandlers = characteristics
           .map((characteristic) => characteristic["getHandler"])
           .filter(Boolean);

@@ -1,4 +1,4 @@
-import { catchError, concatMap, filter } from "rxjs";
+import { concatMap, filter } from "rxjs";
 import { AccessoryPlugin, API, Logging, Service } from "homebridge";
 
 import { getLogger, Logger } from "../utils/logger.js";

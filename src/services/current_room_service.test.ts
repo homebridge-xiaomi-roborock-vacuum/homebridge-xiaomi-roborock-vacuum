@@ -185,9 +185,7 @@ describe("CurrentRoomService", () => {
         value: 16,
       });
       expect(
-        service.services[0].getCharacteristic(
-          hap.Characteristic.OccupancyDetected
-        ).value
+        kitchen.getCharacteristic(hap.Characteristic.OccupancyDetected).value
       ).toBe(DETECTED);
     });
   });
