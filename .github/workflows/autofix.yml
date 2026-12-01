@@ -1,0 +1,36 @@
+name: autofix.ci # needed to securely identify the workflow
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# A new commit on a pull request cancels the run of the previous one (runs on main always complete)
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  autofix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26.x"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run oxlint and oxfmt
+        run: npm run lint:fix
+
+      - name: Run autofix.ci to commit the changes
+        uses: autofix-ci/action@635ffb0c9798bd160680f18fd73371e355b85f27
