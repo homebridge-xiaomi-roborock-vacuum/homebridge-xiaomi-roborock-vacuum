@@ -1,14 +1,16 @@
-import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
-import { HAP } from "homebridge";
-import * as HapJs from "@homebridge/hap-nodejs";
-import { Subject } from "rxjs";
-import { isCleaningState } from "node-miio";
-import { CleaningSensorService } from "./cleaning_sensor_service.js";
+import { getLoggerMock } from "../utils/logger.mock.js";
 import {
   createDeviceManagerMock,
   DeviceManagerMock,
 } from "./device_manager.mock.js";
-import { getLoggerMock } from "../utils/logger.mock.js";
+
+import * as HapJs from "@homebridge/hap-nodejs";
+import { HAP } from "homebridge";
+import { isCleaningState } from "node-miio";
+import { Subject } from "rxjs";
+import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
+
+import { CleaningSensorService } from "./cleaning_sensor_service.js";
 import { applyConfigDefaults, type Config } from "./config_service.js";
 
 describe("CleaningSensorService", () => {

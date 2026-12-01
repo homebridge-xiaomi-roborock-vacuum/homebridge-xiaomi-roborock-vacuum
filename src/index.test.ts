@@ -1,5 +1,6 @@
-import { describe, test, expect, beforeEach, vi, type Mocked } from "vitest";
 import { API } from "homebridge";
+import { describe, test, expect, beforeEach, vi, type Mocked } from "vitest";
+
 import entrypoint from "./index.js";
 
 describe("entrypoint", () => {

@@ -1,8 +1,10 @@
 import { Service } from "homebridge";
 import { distinctUntilKeyChanged, filter } from "rxjs";
-import { CoreContext } from "./types.js";
-import { PluginServiceClass } from "./plugin_service_class.js";
+
 import { ensureName } from "../utils/ensure_name.js";
+
+import { PluginServiceClass } from "./plugin_service_class.js";
+import { CoreContext } from "./types.js";
 
 export interface WaterTankConfig {
   /** Show a sensor that detects when the clean water tank is empty */

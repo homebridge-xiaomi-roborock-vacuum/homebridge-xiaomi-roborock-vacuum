@@ -1,5 +1,6 @@
-import { describe, test, expect } from "vitest";
 import { resolveVacuumModes, vacuumModels } from "node-miio";
+import { describe, test, expect } from "vitest";
+
 import { findSpeedModes, fromReportedModes } from "./find_speed_modes.js";
 
 const levels = (model: string, firmware?: string) =>

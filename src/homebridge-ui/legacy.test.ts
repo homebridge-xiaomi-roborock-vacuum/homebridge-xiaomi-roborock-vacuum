@@ -1,14 +1,16 @@
-import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
+import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
+
+import { createHandlers } from "./handlers.js";
 import {
   convertLegacyBlocks,
   isLegacyBlock,
   readLegacyConfig,
   removeLegacyBlocks,
 } from "./legacy.js";
-import { createHandlers } from "./handlers.js";
 
 const bridge = { username: "0E:AA:BB:CC:DD:01", port: 51900 };
 

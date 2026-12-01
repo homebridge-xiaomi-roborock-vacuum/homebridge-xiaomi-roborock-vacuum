@@ -1,13 +1,15 @@
-import { describe, test, expect, afterEach, vi, type Mock } from "vitest";
-import * as HapJs from "@homebridge/hap-nodejs";
-import { ReplaySubject, Subject } from "rxjs";
-import { MainService } from "./main_service.js";
+import { getLoggerMock } from "../utils/logger.mock.js";
 import {
   createDeviceManagerMock,
   DeviceManagerMock,
 } from "./device_manager.mock.js";
-import { getLoggerMock } from "../utils/logger.mock.js";
+
+import * as HapJs from "@homebridge/hap-nodejs";
+import { ReplaySubject, Subject } from "rxjs";
+import { describe, test, expect, afterEach, vi, type Mock } from "vitest";
+
 import { applyConfigDefaults } from "./config_service.js";
+import { MainService } from "./main_service.js";
 import type { ProductInfo } from "./product_info.js";
 import type { RoomsService } from "./rooms_service.js";
 

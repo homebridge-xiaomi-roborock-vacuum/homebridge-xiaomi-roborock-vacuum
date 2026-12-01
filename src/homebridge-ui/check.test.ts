@@ -1,4 +1,5 @@
 import { describe, test, expect, vi } from "vitest";
+
 import { checkDevice, scrub, type CheckDevice } from "./check.js";
 
 /** An S7 Max Ultra (a65): its own table in node-miio (Turbo = 103, Medium = 202) */

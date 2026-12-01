@@ -1,14 +1,16 @@
-import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
-import { HAP } from "homebridge";
-import * as HapJs from "@homebridge/hap-nodejs";
-import { Subject } from "rxjs";
-import { FindMeService } from "./find_me_service.js";
+import { getLoggerMock } from "../utils/logger.mock.js";
 import {
   createDeviceManagerMock,
   DeviceManagerMock,
 } from "./device_manager.mock.js";
-import { getLoggerMock } from "../utils/logger.mock.js";
+
+import * as HapJs from "@homebridge/hap-nodejs";
+import { HAP } from "homebridge";
+import { Subject } from "rxjs";
+import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
+
 import { applyConfigDefaults } from "./config_service.js";
+import { FindMeService } from "./find_me_service.js";
 
 describe("FindMeService", () => {
   let findMeService: FindMeService;

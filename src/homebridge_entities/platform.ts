@@ -1,3 +1,5 @@
+import { networkInterfaces } from "node:os";
+
 import type {
   DynamicPlatformPlugin,
   API,
@@ -5,19 +7,20 @@ import type {
   PlatformAccessory,
   PlatformConfig,
 } from "homebridge";
+import { first } from "rxjs";
+
+import { ACCESSORY_NAME, PLUGIN_NAME } from "../constants.js";
+import type { CloudConfig } from "../services/cloud_service.js";
 import {
   type Config,
   applyConfigDefaults,
   CloudService,
   RoborockService,
 } from "../services/index.js";
-import type { CloudConfig } from "../services/cloud_service.js";
 import type { RoborockConfig } from "../services/roborock_service.js";
-import { ACCESSORY_NAME, PLUGIN_NAME } from "../constants.js";
-import { XiaomiRoborockVacuumPlatformAccessoryInitializer } from "./platform_accessory.js";
-import { first } from "rxjs";
-import { networkInterfaces } from "node:os";
 import type { ResolvedRoom } from "../services/rooms_service.js";
+
+import { XiaomiRoborockVacuumPlatformAccessoryInitializer } from "./platform_accessory.js";
 
 interface XiaomiRoborockVacuumPlatformConfig extends PlatformConfig {
   devices: Partial<Config>[];

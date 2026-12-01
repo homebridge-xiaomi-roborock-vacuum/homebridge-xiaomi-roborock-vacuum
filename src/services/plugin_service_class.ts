@@ -1,8 +1,10 @@
-import { CoreContext, PluginService } from "./types.js";
 import { HAP } from "homebridge";
+
 import { Logger } from "../utils/logger.js";
+
 import { Config } from "./config_service.js";
 import { DeviceManager } from "./device_manager.js";
+import { CoreContext, PluginService } from "./types.js";
 
 export abstract class PluginServiceClass implements PluginService {
   protected readonly hap: HAP;

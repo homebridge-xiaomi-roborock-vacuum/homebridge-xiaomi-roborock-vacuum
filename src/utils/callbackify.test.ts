@@ -1,4 +1,5 @@
 import { describe, test, expect, vi } from "vitest";
+
 import { callbackify } from "./callbackify.js";
 
 /** Runs `callbackify` and resolves with the arguments of its callback */

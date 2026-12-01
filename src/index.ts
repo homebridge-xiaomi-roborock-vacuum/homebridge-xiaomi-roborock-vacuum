@@ -1,4 +1,5 @@
 import { API } from "homebridge";
+
 import { PLUGIN_NAME, ACCESSORY_NAME } from "./constants.js";
 import {
   XiaomiRoborockVacuumAccessory,

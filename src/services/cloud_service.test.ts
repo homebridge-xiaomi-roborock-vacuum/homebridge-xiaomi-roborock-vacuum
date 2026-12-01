@@ -1,10 +1,12 @@
-import { describe, test, expect, vi } from "vitest";
 import { EventEmitter } from "node:events";
+
 import {
   CloudSessionExpiredError,
   type CloudDevice,
   type MapWatcher,
 } from "node-miio";
+import { describe, test, expect, vi } from "vitest";
+
 import { CloudService, type CloudServiceDeps } from "./cloud_service.js";
 
 const session = {

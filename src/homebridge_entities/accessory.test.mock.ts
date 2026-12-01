@@ -1,5 +1,6 @@
-import { vi } from "vitest";
 import { createDeviceManagerMock } from "../services/device_manager.mock.js";
+
+import { vi } from "vitest";
 
 export const deviceManagerMock = createDeviceManagerMock();
 

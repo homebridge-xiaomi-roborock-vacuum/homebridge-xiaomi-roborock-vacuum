@@ -1,3 +1,12 @@
+import { createHomebridgeMock, miio } from "../test.mocks.js";
+import "./platform.test.mock.js";
+import { XiaomiRoborockVacuumPlatformAccessoryInitializerMock } from "./platform.test.mock.js";
+
+import os, { networkInterfaces } from "node:os";
+
+import { Categories } from "@homebridge/hap-nodejs";
+import type { API, Logging } from "homebridge";
+import { BehaviorSubject } from "rxjs";
 import {
   describe,
   test,
@@ -8,21 +17,15 @@ import {
   type MockInstance,
   type Mocked,
 } from "vitest";
-import type { API, Logging } from "homebridge";
-import { Categories } from "@homebridge/hap-nodejs";
-import { BehaviorSubject } from "rxjs";
-import os, { networkInterfaces } from "node:os";
 
-import { createHomebridgeMock, miio } from "../test.mocks.js";
-import "./platform.test.mock.js";
-import { XiaomiRoborockVacuumPlatformAccessoryInitializerMock } from "./platform.test.mock.js";
+import { ACCESSORY_NAME } from "../constants.js";
 import { CloudService, RoborockService } from "../services/index.js";
+import { applyConfigDefaults } from "../services/index.js";
+
 import {
   XiaomiRoborockVacuumPlatform,
   XiaomiRoborockVacuumPlatformAccessory,
 } from "./platform.js";
-import { ACCESSORY_NAME } from "../constants.js";
-import { applyConfigDefaults } from "../services/index.js";
 
 // `platform.ts` imports `networkInterfaces` itself: spying on `os` doesn't reach it
 vi.mock("node:os", async (importOriginal) => {
@@ -54,7 +57,6 @@ describe("XiaomiRoborockVacuumPlatform", () => {
   let homebridge: Mocked<API>;
   let consoleErrorSpy: MockInstance;
   let consoleWarnSpy: MockInstance;
-  let consoleDebugSpy: MockInstance;
   const log: Logging = console as unknown as Logging;
 
   beforeEach(() => {
@@ -63,7 +65,7 @@ describe("XiaomiRoborockVacuumPlatform", () => {
     consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     consoleWarnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(console, "info").mockImplementation(() => {});
-    consoleDebugSpy = vi.spyOn(console, "debug").mockImplementation(() => {});
+    vi.spyOn(console, "debug").mockImplementation(() => {});
 
     miio.device.find.mockRejectedValue(
       new Error("Something went terribly wrong")

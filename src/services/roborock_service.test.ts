@@ -1,5 +1,6 @@
-import { describe, test, expect, vi } from "vitest";
 import { RoborockSessionExpiredError, type RoborockHomeData } from "node-miio";
+import { describe, test, expect, vi } from "vitest";
+
 import {
   RoborockService,
   type RoborockServiceDeps,

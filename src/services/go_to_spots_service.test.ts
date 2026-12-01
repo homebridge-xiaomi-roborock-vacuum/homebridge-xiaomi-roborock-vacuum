@@ -1,14 +1,16 @@
-import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
-import { HAP } from "homebridge";
-import * as HapJs from "@homebridge/hap-nodejs";
-import { Subject } from "rxjs";
-import { GoToSpotsService } from "./go_to_spots_service.js";
+import { getLoggerMock } from "../utils/logger.mock.js";
 import {
   createDeviceManagerMock,
   DeviceManagerMock,
 } from "./device_manager.mock.js";
-import { getLoggerMock } from "../utils/logger.mock.js";
+
+import * as HapJs from "@homebridge/hap-nodejs";
+import { HAP } from "homebridge";
+import { Subject } from "rxjs";
+import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
+
 import { applyConfigDefaults, type Config } from "./config_service.js";
+import { GoToSpotsService } from "./go_to_spots_service.js";
 
 describe("GoToSpotsService", () => {
   let service: GoToSpotsService;

@@ -1,3 +1,14 @@
+import { createHomebridgeMock, miio } from "../test.mocks.js";
+import type { MiioDeviceMock as MiioDevice } from "../test.mocks.js";
+import { deviceManagerMock } from "./accessory.test.mock.js";
+import {
+  createXiaomiRoborockVacuumAccessoryMock,
+  XiaomiRoborockVacuumAccessoryMock,
+} from "./platform_accessory.test.mock.js";
+
+import { Service, Categories, Characteristic } from "@homebridge/hap-nodejs";
+import type { API, Logging } from "homebridge";
+import { Subject } from "rxjs";
 import {
   describe,
   test,
@@ -8,19 +19,9 @@ import {
   type MockInstance,
   type Mocked,
 } from "vitest";
-import type { API, Logging } from "homebridge";
-import { Service, Categories, Characteristic } from "@homebridge/hap-nodejs";
-import { Subject } from "rxjs";
 
-import { createHomebridgeMock, miio } from "../test.mocks.js";
-import {
-  createXiaomiRoborockVacuumAccessoryMock,
-  XiaomiRoborockVacuumAccessoryMock,
-} from "./platform_accessory.test.mock.js";
-import { deviceManagerMock } from "./accessory.test.mock.js";
-import { XiaomiRoborockVacuumPlatformAccessoryInitializer } from "./platform_accessory.js";
 import { XiaomiRoborockVacuumPlatformAccessory } from "./platform.js";
-import type { MiioDeviceMock as MiioDevice } from "../test.mocks.js";
+import { XiaomiRoborockVacuumPlatformAccessoryInitializer } from "./platform_accessory.js";
 
 function newAccessory(): XiaomiRoborockVacuumPlatformAccessory {
   const name = "test";
@@ -52,7 +53,6 @@ describe("XiaomiRoborockVacuumPlatformAccessoryInitializer", () => {
   let homebridge: Mocked<API>;
   let consoleErrorSpy: MockInstance;
   let consoleWarnSpy: MockInstance;
-  let consoleDebugSpy: MockInstance;
   const log: Logging = console as unknown as Logging;
 
   beforeEach(() => {
@@ -61,7 +61,7 @@ describe("XiaomiRoborockVacuumPlatformAccessoryInitializer", () => {
     consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     consoleWarnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(console, "info").mockImplementation(() => {});
-    consoleDebugSpy = vi.spyOn(console, "debug").mockImplementation(() => {});
+    vi.spyOn(console, "debug").mockImplementation(() => {});
 
     miio.device.find.mockRejectedValue(
       new Error("Something went terribly wrong")
@@ -104,13 +104,12 @@ describe("XiaomiRoborockVacuumPlatformAccessoryInitializer", () => {
       XiaomiRoborockVacuumAccessoryMock.mockImplementation(function () {
         return instanceMock;
       });
-      const platformAccessory =
-        new XiaomiRoborockVacuumPlatformAccessoryInitializer(
-          log,
-          config,
-          homebridge,
-          accessory
-        );
+      new XiaomiRoborockVacuumPlatformAccessoryInitializer(
+        log,
+        config,
+        homebridge,
+        accessory
+      );
       (
         deviceManagerMock.deviceConnected$ as unknown as Subject<MiioDevice>
       ).next(miio.device);

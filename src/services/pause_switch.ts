@@ -1,9 +1,11 @@
 import { Service } from "homebridge";
 import { distinctUntilKeyChanged, filter } from "rxjs";
-import { CoreContext } from "./types.js";
-import { RoomsService } from "./rooms_service.js";
-import { PluginServiceClass } from "./plugin_service_class.js";
+
 import { ensureName } from "../utils/ensure_name.js";
+
+import { PluginServiceClass } from "./plugin_service_class.js";
+import { RoomsService } from "./rooms_service.js";
+import { CoreContext } from "./types.js";
 
 export interface PauseConfig {
   pause: boolean;

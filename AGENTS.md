@@ -23,7 +23,7 @@ Guidance for AI coding agents (and humans) working on `homebridge-xiaomi-roboroc
 
 ```sh
 npm ci
-npm run lint    # prettier --check .
+npm run lint    # oxlint (.oxlintrc.json) + oxfmt --check (.oxfmtrc.json, sorts imports); lint:fix fixes
 npm test        # vitest (not type-checked: `npm run build` is)
 npm run build   # tsc (type-checks everything, tests included)
 npm run docker  # a real Homebridge (UI on :8581) running this working copy, see docker/README.md

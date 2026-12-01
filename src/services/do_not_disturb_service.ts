@@ -1,9 +1,11 @@
 import { CharacteristicValue, Service } from "homebridge";
 import { first } from "rxjs";
-import { CoreContext } from "./types.js";
-import { PluginServiceClass } from "./plugin_service_class.js";
+
 import { ensureName } from "../utils/ensure_name.js";
 import { supports } from "../utils/supports.js";
+
+import { PluginServiceClass } from "./plugin_service_class.js";
+import { CoreContext } from "./types.js";
 
 export interface DoNotDisturbConfig {
   /** Show a switch that enables/disables the robot's Do Not Disturb schedule (Roborock only) */

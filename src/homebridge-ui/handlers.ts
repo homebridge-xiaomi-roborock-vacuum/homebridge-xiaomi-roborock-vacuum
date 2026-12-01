@@ -20,9 +20,11 @@ import {
   type RoborockMap,
   type ModelSupportLevel,
 } from "node-miio";
-import { readLegacyConfig, removeLegacyBlocks } from "./legacy.js";
+
 import { speedsDocUrl } from "../docs/speeds_doc.js";
+
 import { checkDevice, type CheckDevice, type CheckResult } from "./check.js";
+import { readLegacyConfig, removeLegacyBlocks } from "./legacy.js";
 
 /** The payload of every request: where the session is (the platform's `cloud` option) */
 export interface CloudRequest {

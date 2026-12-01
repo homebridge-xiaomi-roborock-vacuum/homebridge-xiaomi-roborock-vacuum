@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "env": { "builtin": true, "node": true, "es2026": true },
+  "ignorePatterns": ["dist", "coverage", "docker/homebridge"],
+  "rules": {
+    "unicorn/no-process-exit": "error",
+    "unicorn/prefer-node-protocol": "error"
+  }
+}

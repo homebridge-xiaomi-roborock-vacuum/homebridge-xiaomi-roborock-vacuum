@@ -1,9 +1,9 @@
 // ============= MIIO MOCKS ================
 
-import { vi, type Mocked } from "vitest";
-import { API } from "homebridge";
 import * as HapJs from "@homebridge/hap-nodejs";
+import { API } from "homebridge";
 import type { Vacuum } from "node-miio";
+import { vi, type Mocked } from "vitest";
 
 /** The members of a node-miio vacuum that the plugin uses (the Roborock `Vacuum` has all of them) */
 type MockedMembers =

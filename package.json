@@ -54,12 +54,12 @@
     "//": "Ideally, 👇 'version' should update the file CHANGELOG.md (replace Next with the current version)",
     "version": "git add .",
     "postversion": "git push && git push --tags",
-    "lint": "prettier --check .",
-    "lint:fix": "prettier --write .",
+    "lint": "oxlint --deny-warnings --report-unused-disable-directives-severity=error && oxfmt --check .",
+    "lint:fix": "oxlint --fix --deny-warnings --report-unused-disable-directives-severity=error && oxfmt .",
     "test": "vitest run",
     "docker": "docker compose -f docker/docker-compose.yml up --build",
     "docker:demo": "node docker/demo.mjs",
-    "docs:speeds": "npm run build && node -e \"require('node:fs').writeFileSync('docs/speeds-and-modes.md', require('./dist/docs/speeds_doc').renderSpeedsDoc())\" && prettier --write docs/speeds-and-modes.md",
+    "docs:speeds": "npm run build && node -e \"require('node:fs').writeFileSync('docs/speeds-and-modes.md', require('./dist/docs/speeds_doc').renderSpeedsDoc())\" && oxfmt docs/speeds-and-modes.md",
     "docs:screenshots": "node docker/demo.mjs --screenshots"
   },
   "dependencies": {
@@ -71,7 +71,8 @@
     "@types/node": "26.6.6",
     "@vitest/coverage-v8": "5.1.1",
     "homebridge": "2.5.0",
-    "prettier": "3.10.1",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
     "rimraf": "6.1.4",
     "typescript": "7.0.2",
     "vitest": "5.1.1"

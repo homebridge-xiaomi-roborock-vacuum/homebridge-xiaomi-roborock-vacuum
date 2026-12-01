@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 80,
+  "trailingComma": "es5",
+  "sortPackageJson": false,
+  "sortImports": {
+    "sortSideEffects": true,
+    "customGroups": [
+      {
+        "groupName": "mocks",
+        "elementNamePattern": ["**/*.mock.js", "**/*.mocks.js"]
+      }
+    ],
+    "groups": ["mocks", "builtin", "external", "parent", "sibling", "index"]
+  },
+  "ignorePatterns": ["coverage", "dist", "__snapshots__", "docker/homebridge"]
+}

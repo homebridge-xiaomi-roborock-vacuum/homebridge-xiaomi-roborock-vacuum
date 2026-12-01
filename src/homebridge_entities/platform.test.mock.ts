@@ -1,5 +1,6 @@
-import { vi, type Mocked } from "vitest";
 import { BehaviorSubject } from "rxjs";
+import { vi, type Mocked } from "vitest";
+
 import { XiaomiRoborockVacuumPlatformAccessoryInitializer } from "./platform_accessory.js";
 
 export const XiaomiRoborockVacuumPlatformAccessoryInitializerMock = vi

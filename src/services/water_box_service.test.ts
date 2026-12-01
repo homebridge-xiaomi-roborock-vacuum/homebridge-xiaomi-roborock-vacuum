@@ -1,18 +1,21 @@
-import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
-import { HAP } from "homebridge";
-import * as HapJs from "@homebridge/hap-nodejs";
-import { findSpeedModesMock } from "./water_box_service.test.mock.js";
-import { WaterBoxService } from "./water_box_service.js";
 import { getLoggerMock, LoggerMock } from "../utils/logger.mock.js";
-import { applyConfigDefaults } from "./config_service.js";
 import {
   createDeviceManagerMock,
   DeviceManagerMock,
 } from "./device_manager.mock.js";
 import { createMainServiceMock, MainServiceMock } from "./main_service.mock.js";
 import { createProductInfoMock, ProductInfoMock } from "./product_info.mock.js";
-import type { ModesHomekitVsMiLevel } from "../models/types.js";
+import { findSpeedModesMock } from "./water_box_service.test.mock.js";
+
+import * as HapJs from "@homebridge/hap-nodejs";
+import { HAP } from "homebridge";
 import { ReplaySubject, Subject } from "rxjs";
+import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
+
+import type { ModesHomekitVsMiLevel } from "../models/types.js";
+
+import { applyConfigDefaults } from "./config_service.js";
+import { WaterBoxService } from "./water_box_service.js";
 
 /** node-miio's "gen1" water levels, with the HomeKit slider levels of `findSpeedModes` */
 const GEN1_WATER: ModesHomekitVsMiLevel[] = [

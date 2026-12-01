@@ -1,3 +1,5 @@
+import { API, Logging } from "homebridge";
+import { Subject } from "rxjs";
 import {
   describe,
   test,
@@ -9,8 +11,6 @@ import {
   type MockInstance,
   type Mocked,
 } from "vitest";
-import { API, Logging } from "homebridge";
-import { Subject } from "rxjs";
 
 vi.useFakeTimers();
 

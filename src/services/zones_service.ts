@@ -1,10 +1,12 @@
 import { Service } from "homebridge";
 import { filter } from "rxjs";
-import { CoreContext } from "./types.js";
-import { MainService } from "./main_service.js";
-import { PluginServiceClass } from "./plugin_service_class.js";
+
 import { ensureName } from "../utils/ensure_name.js";
 import { supports } from "../utils/supports.js";
+
+import { MainService } from "./main_service.js";
+import { PluginServiceClass } from "./plugin_service_class.js";
+import { CoreContext } from "./types.js";
 
 interface ZoneDefinition {
   name: string;
@@ -62,7 +64,7 @@ export class ZonesService extends PluginServiceClass {
   }
 
   public get services(): Service[] {
-    return [...Object.values(this.zones)];
+    return Object.values(this.zones);
   }
 
   private createZone(definition: ZoneDefinition) {

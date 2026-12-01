@@ -1,8 +1,8 @@
-import { catchError, concatMap, filter } from "rxjs";
 import { AccessoryPlugin, API, Logging, Service } from "homebridge";
+import { concatMap, filter } from "rxjs";
 
-import { getLogger, Logger } from "../utils/logger.js";
 import { fromUiPlatformForm } from "../services/config_service.js";
+import { ErrorChangedEvent } from "../services/device_manager.js";
 import {
   applyConfigDefaults,
   DeviceManager,
@@ -33,9 +33,9 @@ import {
   CurrentRoomService,
   type CloudService,
 } from "../services/index.js";
-import { errors } from "../utils/constants.js";
-import { ErrorChangedEvent } from "../services/device_manager.js";
 import { CoreContext } from "../services/types.js";
+import { errors } from "../utils/constants.js";
+import { getLogger, Logger } from "../utils/logger.js";
 
 /**
  * The HomeKit services that are still exposed with `serviceType: "vacuum"`: the ones the Matter robot vacuum doesn't

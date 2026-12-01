@@ -1,8 +1,10 @@
 import { Service } from "homebridge";
-import { CoreContext } from "./types.js";
-import { PluginServiceClass } from "./plugin_service_class.js";
+
 import { ensureName } from "../utils/ensure_name.js";
 import { supports } from "../utils/supports.js";
+
+import { PluginServiceClass } from "./plugin_service_class.js";
+import { CoreContext } from "./types.js";
 
 export interface GoToConfig {
   goTo: boolean;

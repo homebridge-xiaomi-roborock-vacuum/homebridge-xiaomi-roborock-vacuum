@@ -1,7 +1,9 @@
 import { Service, CharacteristicValue } from "homebridge";
-import { CoreContext } from "./types.js";
-import { PluginServiceClass } from "./plugin_service_class.js";
+
 import { ensureName } from "../utils/ensure_name.js";
+
+import { PluginServiceClass } from "./plugin_service_class.js";
+import { CoreContext } from "./types.js";
 
 export interface FindMeConfig {
   findMe: boolean;
@@ -33,7 +35,7 @@ export class FindMeService extends PluginServiceClass {
     return this.service ? [this.service] : [];
   }
 
-  public async identify(newState: CharacteristicValue) {
+  public async identify(_newState: CharacteristicValue) {
     await this.deviceManager.ensureDevice("identify");
 
     this.log.info(`ACT identify | Find me - Hello!`);

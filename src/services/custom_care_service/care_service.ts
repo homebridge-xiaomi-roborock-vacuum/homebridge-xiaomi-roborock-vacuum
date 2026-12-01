@@ -1,4 +1,5 @@
 import type { HAP } from "homebridge";
+
 import {
   createCareSensorsClass,
   createCareFilterClass,

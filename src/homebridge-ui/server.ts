@@ -7,8 +7,8 @@ import {
   RequestError,
 } from "@homebridge/plugin-ui-utils";
 
-import { createHandlers } from "./handlers.js";
 import { demoDeps } from "./demo.js";
+import { createHandlers } from "./handlers.js";
 
 const deps = await demoDeps(process.env);
 
