@@ -1,5 +1,6 @@
-import { describe, test, expect } from "vitest";
 import { VACUUM_STATES } from "node-miio";
+import { describe, test, expect } from "vitest";
+
 import { ErrorState, OperationalState, PowerSource } from "./constants.js";
 import {
   toBatChargeLevel,

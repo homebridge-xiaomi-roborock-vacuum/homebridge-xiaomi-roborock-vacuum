@@ -1,5 +1,7 @@
 import type { Logging, API, Service } from "homebridge";
 import { Subject, first } from "rxjs";
+
+import { MatterVacuum } from "../matter/matter_vacuum.js";
 import {
   type CloudService,
   type Config,
@@ -10,7 +12,7 @@ import {
 import { findSpeedModes } from "../utils/find_speed_modes.js";
 import { type Logger, getLogger } from "../utils/logger.js";
 import { supports } from "../utils/supports.js";
-import { MatterVacuum } from "../matter/matter_vacuum.js";
+
 import { XiaomiRoborockVacuumAccessory } from "./accessory.js";
 import type {
   RoomAccessories,

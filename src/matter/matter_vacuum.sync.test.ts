@@ -1,3 +1,10 @@
+import { createHomebridgeMock } from "../test.mocks.js";
+import { getLoggerMock } from "../utils/logger.mock.js";
+
+import type { MatterAPI } from "homebridge";
+import * as nodeMiio from "node-miio";
+import type { MiotSpec } from "node-miio";
+import type { Subscription } from "rxjs";
 import {
   describe,
   test,
@@ -7,15 +14,11 @@ import {
   vi,
   type Mocked,
 } from "vitest";
-import type { MatterAPI } from "homebridge";
-import * as nodeMiio from "node-miio";
-import type { MiotSpec } from "node-miio";
-import type { Subscription } from "rxjs";
+
 import { applyConfigDefaults } from "../services/config_service.js";
 import { DeviceManager } from "../services/device_manager.js";
-import { createHomebridgeMock } from "../test.mocks.js";
 import { findSpeedModes } from "../utils/find_speed_modes.js";
-import { getLoggerMock } from "../utils/logger.mock.js";
+
 import { OperationalState, RunMode } from "./constants.js";
 import { MatterVacuum } from "./matter_vacuum.js";
 

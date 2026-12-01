@@ -1,6 +1,7 @@
 import { Service } from "homebridge";
-import { CoreContext } from "./types.js";
+
 import { PluginServiceClass } from "./plugin_service_class.js";
+import { CoreContext } from "./types.js";
 
 export class BatteryInfo extends PluginServiceClass {
   private readonly service: Service;

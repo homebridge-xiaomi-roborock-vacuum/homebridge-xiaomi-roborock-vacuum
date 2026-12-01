@@ -1,4 +1,5 @@
 import { vi, type Mocked } from "vitest";
+
 import { Logger } from "./logger.js";
 
 export type LoggerMock = Mocked<Logger>;

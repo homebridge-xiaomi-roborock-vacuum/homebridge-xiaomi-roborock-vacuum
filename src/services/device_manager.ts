@@ -1,4 +1,12 @@
 import { HAP } from "homebridge";
+import * as miio from "node-miio";
+import {
+  isCleaningState,
+  isVacuum,
+  type ErrorChangedEvent,
+  type StateChangedEvent,
+  type VacuumDevice,
+} from "node-miio";
 import {
   BehaviorSubject,
   distinctUntilChanged,
@@ -8,21 +16,14 @@ import {
   Subject,
   timer,
 } from "rxjs";
-import * as miio from "node-miio";
-import {
-  isCleaningState,
-  isVacuum,
-  type ErrorChangedEvent,
-  type StateChangedEvent,
-  type VacuumDevice,
-} from "node-miio";
+
+import type { ReportedModes } from "../utils/find_speed_modes.js";
 import { Logger } from "../utils/logger.js";
 import { supports } from "../utils/supports.js";
 import {
   unknownStateCode,
   unknownStateIssueUrl,
 } from "../utils/unknown_state.js";
-import type { ReportedModes } from "../utils/find_speed_modes.js";
 
 export interface DeviceManagerConfig {
   ip?: string;
@@ -171,7 +172,8 @@ export class DeviceManager {
     if (code === undefined || this.reportedUnknownStates.has(code)) return;
     this.reportedUnknownStates.add(code);
     const device = this.internalDevice$.value as
-      { describeStatus?: (code: number) => string | undefined } | undefined;
+      | { describeStatus?: (code: number) => string | undefined }
+      | undefined;
     const description = device?.describeStatus?.(code);
     const url = unknownStateIssueUrl({ model: this.model, code, description });
     this.log.warn(
@@ -329,7 +331,8 @@ export class DeviceManager {
         .subscribe();
     } else {
       const other = device as
-        { miioModel?: string; destroy?: () => unknown } | undefined;
+        | { miioModel?: string; destroy?: () => unknown }
+        | undefined;
       const model = other?.miioModel;
       this.log.error(
         `Device "${model}" is not registered as a vacuum cleaner! If you think it should be, please open an issue at https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/issues/new and provide this line.`

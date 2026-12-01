@@ -1,7 +1,9 @@
 import { Service, CharacteristicValue } from "homebridge";
-import { CoreContext } from "./types.js";
-import { PluginServiceClass } from "./plugin_service_class.js";
+
 import { ensureName } from "../utils/ensure_name.js";
+
+import { PluginServiceClass } from "./plugin_service_class.js";
+import { CoreContext } from "./types.js";
 
 export interface FindMeConfig {
   findMe: boolean;

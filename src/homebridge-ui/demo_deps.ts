@@ -12,6 +12,7 @@ import type {
   RoborockSession,
   XiaomiScene,
 } from "node-miio";
+
 import type { HandlerDeps, RoborockLoginFlow } from "./handlers.js";
 
 const XIAOMI_SESSION: CloudSession = {

@@ -1,3 +1,13 @@
+import { createHomebridgeMock } from "../test.mocks.js";
+import { getLoggerMock } from "../utils/logger.mock.js";
+import {
+  createDeviceManagerMock,
+  DeviceManagerMock,
+} from "./device_manager.mock.js";
+
+import * as HapJs from "@homebridge/hap-nodejs";
+import { HAP, Service } from "homebridge";
+import { Subject } from "rxjs";
 import {
   describe,
   test,
@@ -8,19 +18,11 @@ import {
   type Mock,
   type MockInstance,
 } from "vitest";
-import { HAP, Service } from "homebridge";
-import { Subject } from "rxjs";
-import * as HapJs from "@homebridge/hap-nodejs";
+
 import { CareService } from "./care_service.js";
-import { createHomebridgeMock } from "../test.mocks.js";
-import { getLoggerMock } from "../utils/logger.mock.js";
 import { applyConfigDefaults } from "./config_service.js";
-import {
-  createDeviceManagerMock,
-  DeviceManagerMock,
-} from "./device_manager.mock.js";
-import type { MainService } from "./main_service.js";
 import type { DeviceManager } from "./device_manager.js";
+import type { MainService } from "./main_service.js";
 
 describe("CareService", () => {
   describe("legacyCareSensors", () => {

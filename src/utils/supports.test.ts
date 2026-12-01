@@ -1,5 +1,6 @@
-import { describe, test, expect, vi } from "vitest";
 import type { VacuumDevice } from "node-miio";
+import { describe, test, expect, vi } from "vitest";
+
 import { supports } from "./supports.js";
 
 describe("supports", () => {

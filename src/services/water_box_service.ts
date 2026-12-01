@@ -1,12 +1,14 @@
 import { Service } from "homebridge";
 import { combineLatest, distinctUntilKeyChanged, filter } from "rxjs";
-import { CoreContext } from "./types.js";
+
+import { ensureName } from "../utils/ensure_name.js";
 import { findSpeedModes } from "../utils/find_speed_modes.js";
-import { ProductInfo } from "./product_info.js";
+import { supports } from "../utils/supports.js";
+
 import { MainService } from "./main_service.js";
 import { PluginServiceClass } from "./plugin_service_class.js";
-import { ensureName } from "../utils/ensure_name.js";
-import { supports } from "../utils/supports.js";
+import { ProductInfo } from "./product_info.js";
+import { CoreContext } from "./types.js";
 
 export interface WaterBoxConfig {
   waterBox: boolean;

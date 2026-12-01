@@ -1,17 +1,20 @@
-import { describe, test, expect, afterEach, vi, type Mock } from "vitest";
-import { EventEmitter } from "node:events";
-import { HAP } from "homebridge";
-import * as HapJs from "@homebridge/hap-nodejs";
-import { Subject } from "rxjs";
-import { CurrentRoomService } from "./current_room_service.js";
-import type { CloudService } from "./cloud_service.js";
-import type { RoomsService } from "./rooms_service.js";
+import { getLoggerMock, LoggerMock } from "../utils/logger.mock.js";
 import {
   createDeviceManagerMock,
   DeviceManagerMock,
 } from "./device_manager.mock.js";
-import { getLoggerMock, LoggerMock } from "../utils/logger.mock.js";
+
+import { EventEmitter } from "node:events";
+
+import * as HapJs from "@homebridge/hap-nodejs";
+import { HAP } from "homebridge";
+import { Subject } from "rxjs";
+import { describe, test, expect, afterEach, vi, type Mock } from "vitest";
+
+import type { CloudService } from "./cloud_service.js";
 import { applyConfigDefaults, Config } from "./config_service.js";
+import { CurrentRoomService } from "./current_room_service.js";
+import type { RoomsService } from "./rooms_service.js";
 
 const { OCCUPANCY_DETECTED: DETECTED, OCCUPANCY_NOT_DETECTED: NOT_DETECTED } =
   HapJs.Characteristic.OccupancyDetected;

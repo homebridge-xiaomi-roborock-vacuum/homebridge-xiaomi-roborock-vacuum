@@ -1,3 +1,12 @@
+import { getLoggerMock } from "../utils/logger.mock.js";
+import {
+  createDeviceManagerMock,
+  DeviceManagerMock,
+} from "./device_manager.mock.js";
+
+import * as HapJs from "@homebridge/hap-nodejs";
+import { HAP } from "homebridge";
+import { Subject } from "rxjs";
 import {
   describe,
   test,
@@ -7,17 +16,10 @@ import {
   vi,
   type Mock,
 } from "vitest";
-import { HAP } from "homebridge";
-import * as HapJs from "@homebridge/hap-nodejs";
-import { Subject } from "rxjs";
-import { ZonesService } from "./zones_service.js";
-import { MainService } from "./main_service.js";
-import {
-  createDeviceManagerMock,
-  DeviceManagerMock,
-} from "./device_manager.mock.js";
-import { getLoggerMock } from "../utils/logger.mock.js";
+
 import { applyConfigDefaults, type Config } from "./config_service.js";
+import { MainService } from "./main_service.js";
+import { ZonesService } from "./zones_service.js";
 
 describe("ZonesService", () => {
   let service: ZonesService;

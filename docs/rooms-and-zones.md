@@ -72,7 +72,7 @@ Pick them in the [settings page](settings-page.md) (**Maps**): it lists what the
 
 - Robots with multi-floor maps (e.g. Roborock S5 Max, S6 and newer) list their floors: `{ "name": "Upstairs", "id": 1 }`.
 - The others (e.g. S5, S50) keep backups of their last few maps, when "Map saving" is on in the app: `{ "name":
-"Doors open", "savedAt": "2026-10-05T08:43:55.000Z" }`. The robot replaces the oldest backup when it saves a new
+  "Doors open", "savedAt": "2026-10-05T08:43:55.000Z" }`. The robot replaces the oldest backup when it saves a new
   one, so a backup's switch fails (with the dates the robot still has in the logs) once it's gone. Restoring a backup
   replaces the current map.
 

@@ -4,6 +4,7 @@
  * paste in an issue.
  */
 import type { ModelSupportLevel, VacuumMode } from "node-miio";
+
 import { findSpeedModes } from "../utils/find_speed_modes.js";
 import { getPluginVersion } from "../utils/unknown_state.js";
 

@@ -1,7 +1,9 @@
-import { describe, test, expect } from "vitest";
 import fs from "node:fs";
-import { format } from "oxfmt";
+
 import { resolveVacuumModes, vacuumModels } from "node-miio";
+import { format } from "oxfmt";
+import { describe, test, expect } from "vitest";
+
 import {
   FIRMWARE_VARIANTS,
   renderSpeedsDoc,
@@ -13,7 +15,11 @@ describe("docs/speeds-and-modes.md", () => {
   test("is up to date with the code (run `npm run docs:speeds` after changing the speeds or the clean modes)", async () => {
     const file = new URL("../../docs/speeds-and-modes.md", import.meta.url);
     // Formatted like `npm run docs:speeds` does (oxfmt with the repo's config)
-    const { $schema: _, ignorePatterns: __, ...options } = JSON.parse(
+    const {
+      $schema: _,
+      ignorePatterns: __,
+      ...options
+    } = JSON.parse(
       fs.readFileSync(new URL("../../.oxfmtrc.json", import.meta.url), "utf8")
     );
     const { code, errors } = await format(

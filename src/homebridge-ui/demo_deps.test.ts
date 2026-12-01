@@ -1,6 +1,6 @@
-import { describe, test, expect, vi } from "vitest";
 import * as miio from "node-miio";
-import { createHandlers } from "./handlers.js";
+import { describe, test, expect, vi } from "vitest";
+
 import { demoDeps } from "./demo.js";
 import {
   createDemoDeps,
@@ -8,6 +8,7 @@ import {
   DEMO_ROBOROCK_DEVICES,
   DEMO_XIAOMI_DEVICES,
 } from "./demo_deps.js";
+import { createHandlers } from "./handlers.js";
 
 /** The handlers in demo mode (the MIoT model's support needs its spec: no network in the tests) */
 function demo(push = vi.fn()) {

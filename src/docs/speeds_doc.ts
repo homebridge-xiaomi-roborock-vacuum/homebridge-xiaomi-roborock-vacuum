@@ -4,13 +4,14 @@
  * that the page is up to date (`npm run docs:speeds` writes it).
  */
 import { resolveVacuumModes, vacuumModels, type CleanPreset } from "node-miio";
+
+import { buildCleanModes, type CleanMode } from "../matter/clean_modes.js";
+import { CleanModeTag } from "../matter/constants.js";
 import type {
   ModelDefinition,
   ModesHomekitVsMiLevel,
 } from "../models/types.js";
 import { findSpeedModes } from "../utils/find_speed_modes.js";
-import { buildCleanModes, type CleanMode } from "../matter/clean_modes.js";
-import { CleanModeTag } from "../matter/constants.js";
 
 /**
  * The models whose fan speeds changed with a firmware update, and the first firmware with the new ones (as in

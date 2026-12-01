@@ -1,5 +1,6 @@
-import { vi, type Mocked } from "vitest";
 import { Subject } from "rxjs";
+import { vi, type Mocked } from "vitest";
+
 import type { XiaomiRoborockVacuumAccessory } from "./accessory.js";
 
 export const createXiaomiRoborockVacuumAccessoryMock = () => {

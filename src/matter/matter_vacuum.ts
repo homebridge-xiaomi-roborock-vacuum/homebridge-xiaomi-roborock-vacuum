@@ -1,5 +1,6 @@
 import type { MatterAccessory, MatterAPI } from "homebridge";
 import { concatMap, type Observable, startWith, Subscription } from "rxjs";
+
 import { ACCESSORY_NAME, PLUGIN_NAME } from "../constants.js";
 import type { ModelDefinition } from "../models/types.js";
 import type { Config } from "../services/config_service.js";
@@ -11,6 +12,7 @@ import type {
 import type { ResolvedRoom } from "../services/rooms_service.js";
 import type { Logger } from "../utils/logger.js";
 import { supports } from "../utils/supports.js";
+
 import {
   buildCleanModes,
   type CleanMode,

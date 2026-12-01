@@ -1,3 +1,14 @@
+import { createHomebridgeMock, miio } from "../test.mocks.js";
+import type { MiioDeviceMock as MiioDevice } from "../test.mocks.js";
+import { deviceManagerMock } from "./accessory.test.mock.js";
+import {
+  createXiaomiRoborockVacuumAccessoryMock,
+  XiaomiRoborockVacuumAccessoryMock,
+} from "./platform_accessory.test.mock.js";
+
+import { Service, Categories, Characteristic } from "@homebridge/hap-nodejs";
+import type { API, Logging } from "homebridge";
+import { Subject } from "rxjs";
 import {
   describe,
   test,
@@ -8,19 +19,9 @@ import {
   type MockInstance,
   type Mocked,
 } from "vitest";
-import type { API, Logging } from "homebridge";
-import { Service, Categories, Characteristic } from "@homebridge/hap-nodejs";
-import { Subject } from "rxjs";
 
-import { createHomebridgeMock, miio } from "../test.mocks.js";
-import {
-  createXiaomiRoborockVacuumAccessoryMock,
-  XiaomiRoborockVacuumAccessoryMock,
-} from "./platform_accessory.test.mock.js";
-import { deviceManagerMock } from "./accessory.test.mock.js";
-import { XiaomiRoborockVacuumPlatformAccessoryInitializer } from "./platform_accessory.js";
 import { XiaomiRoborockVacuumPlatformAccessory } from "./platform.js";
-import type { MiioDeviceMock as MiioDevice } from "../test.mocks.js";
+import { XiaomiRoborockVacuumPlatformAccessoryInitializer } from "./platform_accessory.js";
 
 function newAccessory(): XiaomiRoborockVacuumPlatformAccessory {
   const name = "test";

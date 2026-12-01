@@ -7,12 +7,14 @@ import {
   map,
   tap,
 } from "rxjs";
-import { findSpeedModes } from "../utils/find_speed_modes.js";
-import { CoreContext } from "./types.js";
-import type { RoomsService } from "./rooms_service.js";
-import type { ProductInfo } from "./product_info.js";
-import { PluginServiceClass } from "./plugin_service_class.js";
+
 import { ensureName } from "../utils/ensure_name.js";
+import { findSpeedModes } from "../utils/find_speed_modes.js";
+
+import { PluginServiceClass } from "./plugin_service_class.js";
+import type { ProductInfo } from "./product_info.js";
+import type { RoomsService } from "./rooms_service.js";
+import { CoreContext } from "./types.js";
 
 export interface MainServiceConfig {
   /**

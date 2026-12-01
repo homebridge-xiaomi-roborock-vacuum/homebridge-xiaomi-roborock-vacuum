@@ -1,7 +1,8 @@
 import { Service, CharacteristicValue } from "homebridge";
 import { BehaviorSubject, filter } from "rxjs";
-import { CoreContext } from "./types.js";
+
 import { PluginServiceClass } from "./plugin_service_class.js";
+import { CoreContext } from "./types.js";
 
 export interface DustBinConfig {
   dustBin: boolean;

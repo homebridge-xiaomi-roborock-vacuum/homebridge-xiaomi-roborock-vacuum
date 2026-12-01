@@ -1,13 +1,14 @@
-import type {
-  ModelDefinition,
-  ModesHomekitVsMiLevel,
-} from "../models/types.js";
 import {
   resolveVacuumModes,
   vacuumModels,
   type CleanPreset,
   type VacuumMode,
 } from "node-miio";
+
+import type {
+  ModelDefinition,
+  ModesHomekitVsMiLevel,
+} from "../models/types.js";
 
 /** Fan speeds and water levels reported by node-miio (e.g. from the device's MIoT spec) */
 export interface ReportedModes {

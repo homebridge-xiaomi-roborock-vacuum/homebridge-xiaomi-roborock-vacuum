@@ -1,5 +1,6 @@
-import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
 import * as hap from "@homebridge/hap-nodejs";
+import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
+
 import { ensureName } from "./ensure_name.js";
 
 describe("ensureName", () => {

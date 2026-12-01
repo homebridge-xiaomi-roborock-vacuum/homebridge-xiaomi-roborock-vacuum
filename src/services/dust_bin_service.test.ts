@@ -1,14 +1,16 @@
-import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
-import { HAP } from "homebridge";
-import * as HapJs from "@homebridge/hap-nodejs";
-import { Subject } from "rxjs";
-import { DustBinService } from "./dust_bin_service.js";
+import { getLoggerMock } from "../utils/logger.mock.js";
 import {
   createDeviceManagerMock,
   DeviceManagerMock,
 } from "./device_manager.mock.js";
-import { getLoggerMock } from "../utils/logger.mock.js";
+
+import * as HapJs from "@homebridge/hap-nodejs";
+import { HAP } from "homebridge";
+import { Subject } from "rxjs";
+import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
+
 import { applyConfigDefaults } from "./config_service.js";
+import { DustBinService } from "./dust_bin_service.js";
 
 describe("DustBinService", () => {
   let service: DustBinService;
