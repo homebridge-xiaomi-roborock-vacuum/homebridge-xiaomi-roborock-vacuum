@@ -72,7 +72,7 @@
     "@vitest/coverage-v8": "5.1.2",
     "homebridge": "2.5.0",
     "oxfmt": "0.80.0",
-    "oxlint": "1.95.0",
+    "oxlint": "1.96.0",
     "rimraf": "6.1.4",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
