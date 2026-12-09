@@ -142,6 +142,9 @@ export class MatterVacuum {
       model: config.name,
       firmwareRevision: firmware,
       context: {},
+      // The robots take a new fan speed or water level while cleaning. Without it, Homebridge (2.5.1+) rejects the clean
+      // mode changes while the robot isn't idle, as the Matter spec requires.
+      features: { rvcCleanMode: { directModeChange: true } },
       clusters: {
         rvcRunMode: {
           supportedModes: SUPPORTED_RUN_MODES,

@@ -145,6 +145,8 @@ describe("MatterVacuum", () => {
         // Apple Home names the accessory after it
         model: "Robot",
         firmwareRevision: "3.5.8",
+        // The clean mode can change while cleaning
+        features: { rvcCleanMode: { directModeChange: true } },
       });
       const { clusters } = accessory;
       expect(clusters?.rvcRunMode).toMatchObject({
