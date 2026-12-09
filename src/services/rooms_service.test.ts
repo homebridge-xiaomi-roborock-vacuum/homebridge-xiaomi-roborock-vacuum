@@ -207,6 +207,39 @@ describe("RoomsService", () => {
         expect(setCleaning).toHaveBeenCalledExactlyOnceWith(true);
       });
 
+      test("keeps the selection when the state poll repeats that it isn't cleaning (#1378)", async () => {
+        await createRoomService({ rooms, roomTimeout: 30 });
+        Object.assign(deviceManagerMock, {
+          isCleaning: false,
+          isPaused: false,
+        });
+        const stateChanged$ =
+          deviceManagerMock.stateChanged$ as Subject<unknown>;
+        stateChanged$.next({ key: "cleaning", value: false });
+        await on(0).handleSetRequest(true);
+        await vi.advanceTimersByTimeAsync(20_000);
+        stateChanged$.next({ key: "cleaning", value: false });
+        expect([...roomsService.roomIdsToClean]).toEqual([16]);
+        expect(on(0).value).toBe(true);
+        await vi.advanceTimersByTimeAsync(10_000);
+        expect(setCleaning).toHaveBeenCalledExactlyOnceWith(true);
+      });
+
+      test("doesn't start when the cleaning stopped before the timeout", async () => {
+        await createRoomService({ rooms, roomTimeout: 10 });
+        Object.assign(deviceManagerMock, {
+          isCleaning: false,
+          isPaused: false,
+        });
+        const stateChanged$ =
+          deviceManagerMock.stateChanged$ as Subject<unknown>;
+        await on(0).handleSetRequest(true);
+        stateChanged$.next({ key: "cleaning", value: true });
+        stateChanged$.next({ key: "cleaning", value: false });
+        await vi.advanceTimersByTimeAsync(20_000);
+        expect(setCleaning).not.toHaveBeenCalled();
+      });
+
       test("doesn't start when every room was deselected", async () => {
         await createRoomService({ rooms, roomTimeout: 10 });
         Object.assign(deviceManagerMock, {

@@ -1,5 +1,5 @@
 import { Service } from "homebridge";
-import { filter, firstValueFrom } from "rxjs";
+import { distinctUntilChanged, filter, firstValueFrom, map } from "rxjs";
 
 import { ensureName } from "../utils/ensure_name.js";
 import type { RoomMapping, TimerResponse } from "../utils/miio_responses.js";
@@ -97,18 +97,21 @@ export class RoomsService extends PluginServiceClass {
 
   public async init() {
     this.deviceManager.stateChanged$
-      .pipe(filter(({ key }) => key === "cleaning"))
-      .subscribe(({ value }) => {
-        const isCleaning = value === true;
-        if (!isCleaning) {
-          this.services.forEach((room) => {
-            room
-              .getCharacteristic(this.hap.Characteristic.On)
-              .updateValue(false);
-          });
-          this.roomIdsToClean.clear();
-          this.roomRepeats.clear();
-        }
+      .pipe(
+        filter(({ key }) => key === "cleaning"),
+        map(({ value }) => value === true),
+        // The state poll re-emits `cleaning: false` every 30s while idle: only reset the selection
+        // when the cleaning actually stops, or it'd be lost before `roomTimeout` fires (#1378).
+        distinctUntilChanged(),
+        filter((isCleaning) => !isCleaning)
+      )
+      .subscribe(() => {
+        clearTimeout(this.roomTimeout);
+        this.services.forEach((room) => {
+          room.getCharacteristic(this.hap.Characteristic.On).updateValue(false);
+        });
+        this.roomIdsToClean.clear();
+        this.roomRepeats.clear();
       });
 
     if (this.config.autoroom) {
@@ -259,10 +262,10 @@ export class RoomsService extends PluginServiceClass {
       this.log.info(`ACT setCleaningRoom | Start timeout to clean rooms`);
       clearTimeout(this.roomTimeout);
       if (this.roomIdsToClean.size > 0) {
-        this.roomTimeout = setTimeout(
-          () => this.setCleaning(true),
-          this.config.roomTimeout * 1000
-        );
+        this.roomTimeout = setTimeout(() => {
+          // Never fall back to a full cleaning if the selection was cleared meanwhile
+          if (this.roomIdsToClean.size > 0) this.setCleaning(true);
+        }, this.config.roomTimeout * 1000);
       }
     }
   }
