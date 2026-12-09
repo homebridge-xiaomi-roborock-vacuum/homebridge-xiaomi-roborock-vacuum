@@ -262,10 +262,10 @@ export class RoomsService extends PluginServiceClass {
       this.log.info(`ACT setCleaningRoom | Start timeout to clean rooms`);
       clearTimeout(this.roomTimeout);
       if (this.roomIdsToClean.size > 0) {
-        this.roomTimeout = setTimeout(() => {
-          // Never fall back to a full cleaning if the selection was cleared meanwhile
-          if (this.roomIdsToClean.size > 0) this.setCleaning(true);
-        }, this.config.roomTimeout * 1000);
+        this.roomTimeout = setTimeout(
+          () => this.setCleaning(true),
+          this.config.roomTimeout * 1000
+        );
       }
     }
   }
