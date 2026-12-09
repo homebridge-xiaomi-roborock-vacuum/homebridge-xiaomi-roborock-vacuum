@@ -2,6 +2,11 @@
 
 ## Next
 
+## 1.11.2
+
+- [Bug] Rooms with `roomTimeout`: turning on a room switch could start a full cleaning instead. The periodic state poll cleared the room selection while the robot was idle, so when the timeout fired there were no rooms left. The selection is now only cleared when a cleaning actually stops ([#1381](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1381), [#1378](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/issues/1378)).
+- [Bug] `dock: true` together with another occupancy sensor (`errorSensor`, `maintenanceSensor`, `cleaningSensor` or `waterTankEmpty`) made the vacuum's accessory fail to initialize (`Cannot add a Service with the same UUID…`). The dock sensor now has its own subtype. If you only used the dock sensor, it's re-created once after the update: set up any automation that uses it again ([#1382](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1382), [#1373](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/issues/1373)).
+
 ## 1.11.1
 
 - [Bug] Matter (`"serviceType": "vacuum"`): with Homebridge 2.5.1, changing the clean mode (fan speed, water level) while the robot was cleaning failed. The robot vacuum now tells Homebridge and the Matter controllers that it can change mode mid-run ([#1379](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1379)).
