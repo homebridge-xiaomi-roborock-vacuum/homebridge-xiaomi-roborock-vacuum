@@ -2,6 +2,8 @@
 
 ## Next
 
+## 1.11.1
+
 - [Bug] Matter (`"serviceType": "vacuum"`): with Homebridge 2.5.1, changing the clean mode (fan speed, water level) while the robot was cleaning failed. The robot vacuum now tells Homebridge and the Matter controllers that it can change mode mid-run ([#1379](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1379)).
 - [Bug] Settings page, dark mode: the support notes of the listed vacuums and the marks of **Check a vacuum** were too dark to read on Homebridge's dark background ([#1361](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1361)).
 - [Chore] The settings page's docs, with screenshots of each part (light and dark), and the page's **demo mode**
