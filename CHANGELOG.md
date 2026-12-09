@@ -2,6 +2,10 @@
 
 ## Next
 
+## 1.12.0-beta.0
+
+- [Feature] Roborock S8 Pro Ultra (`roborock.vacuum.a70`): water levels (Off, Light, Medium, High, Custom), and fan speed 105 is now "Mop" (mop only, no suction) instead of "Soft", like the other S7/S8 robots. node-miio `0.22.0` ([#1384](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1384), [afharo/node-miio#131](https://github.com/afharo/node-miio/pull/131), [#1374](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/issues/1374)).
+
 ## 1.11.2
 
 - [Bug] Rooms with `roomTimeout`: turning on a room switch could start a full cleaning instead. The periodic state poll cleared the room selection while the robot was idle, so when the timeout fired there were no rooms left. The selection is now only cleared when a cleaning actually stops ([#1381](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1381), [#1378](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/issues/1378)).
