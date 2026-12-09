@@ -1242,6 +1242,144 @@ exports[`findSpeedModes > roborock.vacuum.a65 (firmware undefined) 1`] = `
 }
 `;
 
+exports[`findSpeedModes > roborock.vacuum.a70 (firmware 4.0.0) 1`] = `
+{
+  "speed": [
+    {
+      "homekitTopLevel": 0,
+      "miLevel": -1,
+      "name": "Off",
+    },
+    {
+      "homekitTopLevel": 16,
+      "miLevel": 105,
+      "name": "Mop",
+    },
+    {
+      "homekitTopLevel": 32,
+      "miLevel": 101,
+      "name": "Quiet",
+    },
+    {
+      "homekitTopLevel": 48,
+      "miLevel": 102,
+      "name": "Balanced",
+    },
+    {
+      "homekitTopLevel": 64,
+      "miLevel": 103,
+      "name": "Turbo",
+    },
+    {
+      "homekitTopLevel": 80,
+      "miLevel": 104,
+      "name": "Max",
+    },
+    {
+      "homekitTopLevel": 100,
+      "miLevel": 106,
+      "name": "Custom",
+    },
+  ],
+  "waterspeed": [
+    {
+      "homekitTopLevel": 0,
+      "miLevel": 200,
+      "name": "Off",
+    },
+    {
+      "homekitTopLevel": 25,
+      "miLevel": 201,
+      "name": "Light",
+    },
+    {
+      "homekitTopLevel": 50,
+      "miLevel": 202,
+      "name": "Medium",
+    },
+    {
+      "homekitTopLevel": 75,
+      "miLevel": 203,
+      "name": "High",
+    },
+    {
+      "homekitTopLevel": 100,
+      "miLevel": 204,
+      "name": "Custom",
+    },
+  ],
+}
+`;
+
+exports[`findSpeedModes > roborock.vacuum.a70 (firmware undefined) 1`] = `
+{
+  "speed": [
+    {
+      "homekitTopLevel": 0,
+      "miLevel": -1,
+      "name": "Off",
+    },
+    {
+      "homekitTopLevel": 16,
+      "miLevel": 105,
+      "name": "Mop",
+    },
+    {
+      "homekitTopLevel": 32,
+      "miLevel": 101,
+      "name": "Quiet",
+    },
+    {
+      "homekitTopLevel": 48,
+      "miLevel": 102,
+      "name": "Balanced",
+    },
+    {
+      "homekitTopLevel": 64,
+      "miLevel": 103,
+      "name": "Turbo",
+    },
+    {
+      "homekitTopLevel": 80,
+      "miLevel": 104,
+      "name": "Max",
+    },
+    {
+      "homekitTopLevel": 100,
+      "miLevel": 106,
+      "name": "Custom",
+    },
+  ],
+  "waterspeed": [
+    {
+      "homekitTopLevel": 0,
+      "miLevel": 200,
+      "name": "Off",
+    },
+    {
+      "homekitTopLevel": 25,
+      "miLevel": 201,
+      "name": "Light",
+    },
+    {
+      "homekitTopLevel": 50,
+      "miLevel": 202,
+      "name": "Medium",
+    },
+    {
+      "homekitTopLevel": 75,
+      "miLevel": 203,
+      "name": "High",
+    },
+    {
+      "homekitTopLevel": 100,
+      "miLevel": 204,
+      "name": "Custom",
+    },
+  ],
+}
+`;
+
 exports[`findSpeedModes > roborock.vacuum.a72 (firmware 4.0.0) 1`] = `
 {
   "speed": [
