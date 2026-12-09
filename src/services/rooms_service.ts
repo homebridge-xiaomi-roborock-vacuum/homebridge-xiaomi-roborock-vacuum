@@ -1,5 +1,5 @@
 import { Service } from "homebridge";
-import { filter, firstValueFrom } from "rxjs";
+import { distinctUntilChanged, filter, firstValueFrom, map } from "rxjs";
 
 import { ensureName } from "../utils/ensure_name.js";
 import type { RoomMapping, TimerResponse } from "../utils/miio_responses.js";
@@ -97,18 +97,21 @@ export class RoomsService extends PluginServiceClass {
 
   public async init() {
     this.deviceManager.stateChanged$
-      .pipe(filter(({ key }) => key === "cleaning"))
-      .subscribe(({ value }) => {
-        const isCleaning = value === true;
-        if (!isCleaning) {
-          this.services.forEach((room) => {
-            room
-              .getCharacteristic(this.hap.Characteristic.On)
-              .updateValue(false);
-          });
-          this.roomIdsToClean.clear();
-          this.roomRepeats.clear();
-        }
+      .pipe(
+        filter(({ key }) => key === "cleaning"),
+        map(({ value }) => value === true),
+        // The state poll re-emits `cleaning: false` every 30s while idle: only reset the selection
+        // when the cleaning actually stops, or it'd be lost before `roomTimeout` fires (#1378).
+        distinctUntilChanged(),
+        filter((isCleaning) => !isCleaning)
+      )
+      .subscribe(() => {
+        clearTimeout(this.roomTimeout);
+        this.services.forEach((room) => {
+          room.getCharacteristic(this.hap.Characteristic.On).updateValue(false);
+        });
+        this.roomIdsToClean.clear();
+        this.roomRepeats.clear();
       });
 
     if (this.config.autoroom) {
