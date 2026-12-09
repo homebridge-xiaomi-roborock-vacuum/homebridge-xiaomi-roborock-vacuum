@@ -16,7 +16,8 @@ export class DockService extends PluginServiceClass {
     super(coreContext);
 
     const name = `${this.config.name} Dock`;
-    this.service = new this.hap.Service.OccupancySensor(name);
+    // The subtype lets it coexist with the other occupancy sensors (#1373)
+    this.service = new this.hap.Service.OccupancySensor(name, "Dock");
     ensureName(this.hap, this.service, name);
     this.service
       .getCharacteristic(this.hap.Characteristic.OccupancyDetected)

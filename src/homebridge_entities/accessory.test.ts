@@ -158,6 +158,41 @@ describe("XiaomiRoborockVacuum", () => {
     expect(Object.keys(client["pluginServices"])).toMatchSnapshot();
   });
 
+  test("all the services can be added to the same accessory (#1373)", async () => {
+    const { Accessory, uuid } = await import("@homebridge/hap-nodejs");
+    const client = new XiaomiRoborockVacuumAccessory(
+      log,
+      {
+        ip: "192.168.0.1",
+        token: "TOKEN",
+        pause: true,
+        waterBox: true,
+        dustBin: true,
+        dustCollection: true,
+        goTo: true,
+        goToDock: true,
+        dock: true,
+        mopWash: true,
+        mopDrying: true,
+        waterTankEmpty: true,
+        cleaningSensor: true,
+        errorSensor: true,
+        maintenanceSensor: true,
+        doNotDisturb: true,
+      },
+      homebridge
+    );
+    const accessory = new Accessory("Robot", uuid.generate("robot"));
+    const services = client
+      .getServices()
+      .filter(
+        (svc) => svc.UUID !== homebridge.hap.Service.AccessoryInformation.UUID
+      );
+    expect(() =>
+      services.forEach((svc) => accessory.addService(svc))
+    ).not.toThrow();
+  });
+
   test("the room switches can be left out, to expose them as accessories of their own (#467)", () => {
     const client = new XiaomiRoborockVacuumAccessory(
       log,
