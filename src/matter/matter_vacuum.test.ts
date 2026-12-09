@@ -1,7 +1,11 @@
 import { createDeviceManagerMock } from "../services/device_manager.mock.js";
 import { getLoggerMock } from "../utils/logger.mock.js";
 
-import type { MatterAccessory, MatterAPI } from "homebridge";
+import type {
+  MatterAccessory,
+  MatterAPI,
+  MatterHandlerContext,
+} from "homebridge";
 import { Subject } from "rxjs";
 import {
   describe,
@@ -44,6 +48,9 @@ const createMatterMock = () =>
   }) as unknown as Mocked<MatterAPI>;
 
 type Handlers = Required<NonNullable<MatterAccessory["handlers"]>>;
+
+// Homebridge passes the accessory (and the part) the command arrived on
+const context: MatterHandlerContext = { uuid: "uuid" };
 
 describe("MatterVacuum", () => {
   let matter: Mocked<MatterAPI>;
@@ -206,7 +213,10 @@ describe("MatterVacuum", () => {
   describe("commands", () => {
     test("start: everywhere when no room is selected", async () => {
       const handlers = handlersOf(createVacuum());
-      await handlers.rvcRunMode.changeToMode!({ newMode: RunMode.Cleaning });
+      await handlers.rvcRunMode.changeToMode!(
+        { newMode: RunMode.Cleaning },
+        context
+      );
       expect(deviceManager.device.activateCleaning).toHaveBeenCalledTimes(1);
       expect(deviceManager.device.cleanRooms).not.toHaveBeenCalled();
     });
@@ -215,8 +225,11 @@ describe("MatterVacuum", () => {
       const vacuum = createVacuum();
       await vacuum.register();
       const handlers = handlersOf(vacuum);
-      await handlers.serviceArea.selectAreas!({ newAreas: [18, 16] });
-      await handlers.rvcRunMode.changeToMode!({ newMode: RunMode.Cleaning });
+      await handlers.serviceArea.selectAreas!({ newAreas: [18, 16] }, context);
+      await handlers.rvcRunMode.changeToMode!(
+        { newMode: RunMode.Cleaning },
+        context
+      );
       expect(deviceManager.device.cleanRooms).toHaveBeenCalledWith([16, 18]);
       // Until the Xiaomi Cloud says otherwise: the first room
       expect(lastUpdate("serviceArea")).toStrictEqual({ currentArea: 16 });
@@ -224,29 +237,38 @@ describe("MatterVacuum", () => {
 
     test("start: all the rooms selected is everywhere", async () => {
       const handlers = handlersOf(createVacuum());
-      await handlers.serviceArea.selectAreas!({ newAreas: [16, 17, 18] });
-      await handlers.rvcRunMode.changeToMode!({ newMode: RunMode.Cleaning });
+      await handlers.serviceArea.selectAreas!(
+        { newAreas: [16, 17, 18] },
+        context
+      );
+      await handlers.rvcRunMode.changeToMode!(
+        { newMode: RunMode.Cleaning },
+        context
+      );
       expect(deviceManager.device.activateCleaning).toHaveBeenCalledTimes(1);
     });
 
     test("selecting an unknown room fails", async () => {
       const handlers = handlersOf(createVacuum());
       await expect(
-        handlers.serviceArea.selectAreas!({ newAreas: [99] })
+        handlers.serviceArea.selectAreas!({ newAreas: [99] }, context)
       ).rejects.toThrow("Unknown areas: 99");
     });
 
     test("idle: stops and goes to the dock", async () => {
       const handlers = handlersOf(createVacuum());
-      await handlers.rvcRunMode.changeToMode!({ newMode: RunMode.Idle });
+      await handlers.rvcRunMode.changeToMode!(
+        { newMode: RunMode.Idle },
+        context
+      );
       expect(deviceManager.device.activateCharging).toHaveBeenCalledTimes(1);
     });
 
     test("pause, go home and identify", async () => {
       const handlers = handlersOf(createVacuum());
-      await handlers.rvcOperationalState.pause!(undefined);
-      await handlers.rvcOperationalState.goHome!(undefined);
-      await handlers.identify.identify!({ identifyTime: 5 });
+      await handlers.rvcOperationalState.pause!(undefined, context);
+      await handlers.rvcOperationalState.goHome!(undefined, context);
+      await handlers.identify.identify!({ identifyTime: 5 }, context);
       expect(deviceManager.device.pause).toHaveBeenCalledTimes(1);
       expect(deviceManager.device.activateCharging).toHaveBeenCalledTimes(1);
       expect(deviceManager.device.find).toHaveBeenCalledTimes(1);
@@ -254,23 +276,26 @@ describe("MatterVacuum", () => {
 
     test("resume: the room cleaning it was doing", async () => {
       const handlers = handlersOf(createVacuum());
-      await handlers.serviceArea.selectAreas!({ newAreas: [17] });
-      await handlers.rvcRunMode.changeToMode!({ newMode: RunMode.Cleaning });
-      await handlers.rvcOperationalState.resume!(undefined);
+      await handlers.serviceArea.selectAreas!({ newAreas: [17] }, context);
+      await handlers.rvcRunMode.changeToMode!(
+        { newMode: RunMode.Cleaning },
+        context
+      );
+      await handlers.rvcOperationalState.resume!(undefined, context);
       expect(deviceManager.device.resumeCleanRooms).toHaveBeenCalledWith([17]);
       expect(deviceManager.device.activateCleaning).not.toHaveBeenCalled();
     });
 
     test("resume: a full cleaning", async () => {
       const handlers = handlersOf(createVacuum());
-      await handlers.rvcOperationalState.resume!(undefined);
+      await handlers.rvcOperationalState.resume!(undefined, context);
       expect(deviceManager.device.activateCleaning).toHaveBeenCalledTimes(1);
     });
 
     test("clean mode: sets the fan speed and the water level", async () => {
       const handlers = handlersOf(createVacuum());
       // "High Mop": no suction (105), high water level (203)
-      await handlers.rvcCleanMode.changeToMode!({ newMode: 8 });
+      await handlers.rvcCleanMode.changeToMode!({ newMode: 8 }, context);
       expect(deviceManager.device.changeFanSpeed).toHaveBeenCalledWith(105);
       expect(deviceManager.device.setWaterBoxMode).toHaveBeenCalledWith(203);
     });
@@ -294,9 +319,12 @@ describe("MatterVacuum", () => {
         supportedModes as { label: string; mode: number }[]
       ).find(({ label }) => label === "SmartPlan");
       expect(smartPlan).toBeDefined();
-      await handlersOf(vacuum).rvcCleanMode.changeToMode!({
-        newMode: smartPlan!.mode,
-      });
+      await handlersOf(vacuum).rvcCleanMode.changeToMode!(
+        {
+          newMode: smartPlan!.mode,
+        },
+        context
+      );
       expect(deviceManager.device.setCleanMotorMode).toHaveBeenCalledWith({
         fanSpeed: 110,
         waterBoxMode: 209,
@@ -322,7 +350,7 @@ describe("MatterVacuum", () => {
     test("clean mode: unknown mode", async () => {
       const handlers = handlersOf(createVacuum());
       await expect(
-        handlers.rvcCleanMode.changeToMode!({ newMode: 99 })
+        handlers.rvcCleanMode.changeToMode!({ newMode: 99 }, context)
       ).rejects.toThrow("Unknown clean mode 99");
     });
 
@@ -330,7 +358,7 @@ describe("MatterVacuum", () => {
       deviceManager.device.pause.mockRejectedValueOnce(new Error("timeout"));
       const handlers = handlersOf(createVacuum());
       await expect(
-        handlers.rvcOperationalState.pause!(undefined)
+        handlers.rvcOperationalState.pause!(undefined, context)
       ).rejects.toThrow("timeout");
     });
   });
@@ -351,9 +379,12 @@ describe("MatterVacuum", () => {
         "serviceArea",
         expect.objectContaining({ selectedAreas: [18, 16], currentArea: null })
       );
-      await handlersOf(vacuum).rvcRunMode.changeToMode!({
-        newMode: RunMode.Cleaning,
-      });
+      await handlersOf(vacuum).rvcRunMode.changeToMode!(
+        {
+          newMode: RunMode.Cleaning,
+        },
+        context
+      );
       expect(deviceManager.device.cleanRooms).toHaveBeenCalledWith([16, 18]);
       vacuum.stop();
     });
@@ -369,7 +400,7 @@ describe("MatterVacuum", () => {
         "serviceArea",
         expect.objectContaining({ selectedAreas: [17], currentArea: 17 })
       );
-      await handlersOf(vacuum).rvcOperationalState.resume!(undefined);
+      await handlersOf(vacuum).rvcOperationalState.resume!(undefined, context);
       expect(deviceManager.device.resumeCleanRooms).toHaveBeenCalledWith([17]);
       vacuum.stop();
     });
