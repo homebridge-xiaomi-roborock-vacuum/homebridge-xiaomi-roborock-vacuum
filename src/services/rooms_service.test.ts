@@ -371,6 +371,13 @@ describe("RoomsService", () => {
         expect(roomsService.services).toHaveLength(2);
       });
 
+      test("no rooms when the map has none either", async () => {
+        miio.device.getRoomMap.mockResolvedValue([]);
+        await withCloud([]);
+        expect(roomsService.resolvedRooms).toEqual([]);
+        expect(roomsService.services).toHaveLength(0);
+      });
+
       test("the room mapping still wins", async () => {
         miio.device.getRoomMap.mockResolvedValue([["16", "Kitchen"]]);
         const cloud = await withCloud([16, 17]);
