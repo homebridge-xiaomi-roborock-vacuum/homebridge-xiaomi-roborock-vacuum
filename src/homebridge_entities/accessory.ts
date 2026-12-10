@@ -204,9 +204,13 @@ export class XiaomiRoborockVacuumAccessory implements AccessoryPlugin {
         : !config.disableCareServices;
 
     const productInfo = new ProductInfo(coreContext);
-    const rooms = new RoomsService(coreContext, async (clean) => {
-      await this.pluginServices.mainService.setCleaning(clean);
-    });
+    const rooms = new RoomsService(
+      coreContext,
+      async (clean) => {
+        await this.pluginServices.mainService.setCleaning(clean);
+      },
+      this.cloud
+    );
     const currentRoom = new CurrentRoomService(coreContext, rooms, this.cloud);
     const mainService = new MainService(
       coreContext,

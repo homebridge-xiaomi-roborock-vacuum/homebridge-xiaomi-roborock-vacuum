@@ -149,6 +149,55 @@ describe("CloudService", () => {
     expect(log.debug).toHaveBeenCalledWith(expect.stringContaining("network"));
   });
 
+  describe("mapRoomIds", () => {
+    const robot = {
+      getCloudMap: vi.fn(async () => ({
+        rooms: [{ id: 18 }, { id: 16 }, { id: 17 }],
+      })),
+    };
+
+    test("the rooms of the robot's map, from its server", async () => {
+      const { service, cloud } = setup({
+        devices: [cloudDevice({ token: "abc", server: "sg" })],
+      });
+      await expect(
+        service.mapRoomIds(robot, { ip: "10.0.0.1", token: "abc" })
+      ).resolves.toEqual([16, 17, 18]);
+      expect(robot.getCloudMap).toHaveBeenCalledWith(cloud, "sg");
+    });
+
+    test("none for robots without a cloud map, or without a session", async () => {
+      await expect(
+        setup().service.mapRoomIds({}, { ip: "10.0.0.1" })
+      ).resolves.toEqual([]);
+      await expect(
+        setup({ session: undefined }).service.mapRoomIds(robot, {
+          ip: "10.0.0.1",
+        })
+      ).resolves.toEqual([]);
+    });
+
+    test("a failure is reported (an expired session with the login hint)", async () => {
+      const { service, log } = setup({ server: "de" });
+      robot.getCloudMap.mockRejectedValueOnce(new Error("network"));
+      await expect(
+        service.mapRoomIds(robot, { ip: "10.0.0.1" })
+      ).resolves.toEqual([]);
+      expect(log.warn).toHaveBeenCalledWith(
+        expect.stringContaining(
+          "failed to get the rooms from the robot's map: Error: network"
+        )
+      );
+      robot.getCloudMap.mockRejectedValueOnce(new CloudSessionExpiredError());
+      await expect(
+        service.mapRoomIds(robot, { ip: "10.0.0.1" })
+      ).resolves.toEqual([]);
+      expect(log.warn).toHaveBeenLastCalledWith(
+        expect.stringContaining("the session expired")
+      );
+    });
+  });
+
   describe("locate", () => {
     const devices = [
       cloudDevice({ did: "1", localip: "10.0.0.1", token: "tok1" }),
