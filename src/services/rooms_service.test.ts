@@ -330,10 +330,16 @@ describe("RoomsService", () => {
     });
 
     describe("autoroom: true without room mapping (e.g. the S5): the rooms of the Xiaomi Cloud map", () => {
-      async function withCloud(mapRoomIds: number[]) {
+      async function withCloud(
+        mapRoomIds: number[],
+        homeNames = new Map<string, string>()
+      ) {
         hap = HapJs;
         deviceManagerMock = createDeviceManagerMock();
-        const cloud = { mapRoomIds: vi.fn(async () => mapRoomIds) };
+        const cloud = {
+          mapRoomIds: vi.fn(async () => mapRoomIds),
+          roomNames: vi.fn(async () => homeNames),
+        };
         roomsService = new RoomsService(
           {
             hap,
@@ -378,10 +384,32 @@ describe("RoomsService", () => {
         expect(roomsService.services).toHaveLength(0);
       });
 
+      test("the Xiaomi Home app names the rooms the robot gives by their ID", async () => {
+        miio.device.getRoomMap.mockResolvedValue([
+          ["16", "990001105814"],
+          ["17", "990001105811"],
+        ]);
+        const cloud = await withCloud(
+          [],
+          new Map([["990001105814", "Cocina"]])
+        );
+        expect(cloud.roomNames).toHaveBeenCalledWith({
+          did: undefined,
+          ip: "1.1.1.1",
+          token: "abc",
+        });
+        expect(roomsService.resolvedRooms).toEqual([
+          { id: "16", name: "Cocina" },
+          { id: "17", name: "990001105811" },
+        ]);
+        expect(cloud.mapRoomIds).not.toHaveBeenCalled();
+      });
+
       test("the room mapping still wins", async () => {
         miio.device.getRoomMap.mockResolvedValue([["16", "Kitchen"]]);
         const cloud = await withCloud([16, 17]);
         expect(cloud.mapRoomIds).not.toHaveBeenCalled();
+        expect(cloud.roomNames).not.toHaveBeenCalled(); // Already named
         expect(roomsService.resolvedRooms).toEqual([
           { id: "16", name: "Kitchen" },
         ]);

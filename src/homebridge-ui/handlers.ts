@@ -60,7 +60,12 @@ export interface MapResponse {
 
 type Cloud = Pick<
   XiaomiCloud,
-  "session" | "getDevices" | "getMapFileUrl" | "download" | "getScenes"
+  | "session"
+  | "getDevices"
+  | "getMapFileUrl"
+  | "download"
+  | "getScenes"
+  | "getRooms"
 >;
 
 /** A vacuum, connected locally */
@@ -610,7 +615,11 @@ export function createHandlers(
         }
         const [map, names] = await Promise.all([
           device.getCloudMap(cloud, server),
-          roomNames(device),
+          roomNames(
+            device,
+            // Some robots give their rooms' IDs in the Xiaomi Home app instead of names: the app names them
+            cloud.getRooms(server).catch(() => [])
+          ),
         ]);
         return toMapResponse(map, names);
       } finally {
@@ -646,17 +655,26 @@ function toMapResponse(
 
 /**
  * @param device The vacuum
- * @returns The names of the rooms set in the app. Only the ones that look like names: some models return a long
- * numeric ID instead.
+ * @param accountRooms The rooms of the Xiaomi Home app
+ * @returns The names of the rooms set in the app. Some models return a long numeric ID instead of the name: the ID of
+ * the room in the Xiaomi Home app, named with `accountRooms` (else left out).
  */
-async function roomNames(device: MapDevice) {
+async function roomNames(
+  device: MapDevice,
+  accountRooms: Promise<Array<{ id: string; name: string }>>
+) {
   const names = new Map<number, string>();
   try {
     const mapping = await device.getRoomMap?.();
     if (Array.isArray(mapping)) {
+      const homeNames = new Map(
+        (await accountRooms).map(({ id, name }) => [id, name])
+      );
       for (const [id, name] of mapping as Array<[unknown, unknown]>) {
-        if (typeof name === "string" && !/^\d+$/.test(name)) {
-          names.set(Number(id), name);
+        const isId = /^\d+$/.test(`${name}`);
+        const resolved = isId ? homeNames.get(`${name}`) : name;
+        if (typeof resolved === "string") {
+          names.set(Number(id), resolved);
         }
       }
     }
