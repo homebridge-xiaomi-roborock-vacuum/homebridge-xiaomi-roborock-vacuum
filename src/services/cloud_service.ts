@@ -177,6 +177,34 @@ export class CloudService {
   }
 
   /**
+   * The rooms of the robot's map in the Xiaomi Cloud: for robots that don't list them locally (`get_room_mapping` is
+   * empty, e.g. the S5).
+   *
+   * @param device The connected robot
+   * @param match The robot's IP and token, to find it in the Xiaomi account
+   * @returns The segment IDs of the rooms (empty if the map can't be read: the reason is logged)
+   */
+  async mapRoomIds(device: object, match: CloudDeviceMatch): Promise<number[]> {
+    if (!isMapWatcherDevice(device)) return [];
+    try {
+      const cloud = await this.getCloud();
+      const server = cloud && (await this.serverOf(match));
+      if (!cloud || !server) return [];
+      const map = await device.getCloudMap(cloud, server);
+      return map.rooms.map(({ id }) => id).sort((a, b) => a - b);
+    } catch (error) {
+      if (error instanceof CloudSessionExpiredError) {
+        this.reportFailure(error);
+      } else {
+        this.log.warn(
+          `Xiaomi Cloud: failed to get the rooms from the robot's map: ${error}`
+        );
+      }
+      return [];
+    }
+  }
+
+  /**
    * Creates the watcher that downloads the robot's map while it cleans, to know the room it's in.
    *
    * @param device The connected robot

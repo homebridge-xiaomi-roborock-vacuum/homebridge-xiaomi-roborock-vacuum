@@ -18,6 +18,8 @@ There are three ways to get the room IDs:
 - **Read from the robot** (`"autoroom": true`, platform only): the models that name their rooms in the app, like the
   S6, or the S4 with firmware 3.5.8_0358 or later. The rooms must be named in the app.
   With the [Roborock app](roborock-app.md), the rooms get the names given in the app.
+  The models that don't name their rooms (like the S5) get the rooms of their map instead, named "Room 16", "Room 17"…,
+  if the [Xiaomi Cloud](xiaomi-cloud.md) is enabled. Rename their switches in the Home app.
 - **From a timer** (`"autoroom": ["Room 1", "Room 2", …]`), for the other models with room cleaning (it may not work
   with firmware 3.5.8_0358 or later):
   1. In the Mi Home app, set up a timer at midnight (00:00), and enable "Select a room to divide".

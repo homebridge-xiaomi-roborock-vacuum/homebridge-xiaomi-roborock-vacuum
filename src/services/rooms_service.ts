@@ -4,6 +4,7 @@ import { distinctUntilChanged, filter, firstValueFrom, map } from "rxjs";
 import { ensureName } from "../utils/ensure_name.js";
 import type { RoomMapping, TimerResponse } from "../utils/miio_responses.js";
 
+import type { CloudService } from "./cloud_service.js";
 import { PluginServiceClass } from "./plugin_service_class.js";
 import { CoreContext } from "./types.js";
 
@@ -68,7 +69,9 @@ export class RoomsService extends PluginServiceClass {
 
   constructor(
     coreContext: CoreContext,
-    private readonly setCleaning: (clean: boolean) => Promise<void>
+    private readonly setCleaning: (clean: boolean) => Promise<void>,
+    /** The Xiaomi Cloud (platform mode): the rooms of the robot's map, when the robot doesn't list them */
+    private readonly cloud?: Pick<CloudService, "mapRoomIds">
   ) {
     super(coreContext);
     if (this.config.rooms && this.config.autoroom) {
@@ -339,6 +342,20 @@ export class RoomsService extends PluginServiceClass {
         id,
         name: this.deviceManager.roomName(roomId) ?? roomId,
       }));
+      if (named.length === 0 && this.cloud) {
+        // Robots without room names (e.g. the S5): the rooms of their map in the Xiaomi Cloud, without names either
+        const ids = await this.cloud.mapRoomIds(this.deviceManager.device, {
+          did: this.config.did,
+          ip: this.config.ip,
+          token: this.config.token,
+        });
+        if (ids.length > 0) {
+          this.log.info(
+            `INF getRoomMap | Xiaomi Cloud: found ${ids.length} rooms in the robot's map: ${JSON.stringify(ids)}. Rename their switches in the Home app.`
+          );
+        }
+        named.push(...ids.map((id) => ({ id: `${id}`, name: `Room ${id}` })));
+      }
       for (const { id, name } of named) {
         this.createRoom(id, name);
       }

@@ -193,6 +193,23 @@ describe("XiaomiRoborockVacuum", () => {
     ).not.toThrow();
   });
 
+  test("the rooms start the cleaning through the main service", async () => {
+    const client = new XiaomiRoborockVacuumAccessory(
+      log,
+      {
+        ip: "192.168.0.1",
+        token: "TOKEN",
+        rooms: [{ id: "16", name: "Kitchen" }],
+      },
+      homebridge
+    );
+    const setCleaning = vi
+      .spyOn(client["pluginServices"].mainService, "setCleaning")
+      .mockResolvedValue(undefined);
+    await client["pluginServices"].rooms["setCleaning"](true);
+    expect(setCleaning).toHaveBeenCalledWith(true);
+  });
+
   test("the room switches can be left out, to expose them as accessories of their own (#467)", () => {
     const client = new XiaomiRoborockVacuumAccessory(
       log,

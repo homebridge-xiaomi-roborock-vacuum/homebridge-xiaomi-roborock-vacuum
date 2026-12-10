@@ -329,6 +329,65 @@ describe("RoomsService", () => {
       ]);
     });
 
+    describe("autoroom: true without room mapping (e.g. the S5): the rooms of the Xiaomi Cloud map", () => {
+      async function withCloud(mapRoomIds: number[]) {
+        hap = HapJs;
+        deviceManagerMock = createDeviceManagerMock();
+        const cloud = { mapRoomIds: vi.fn(async () => mapRoomIds) };
+        roomsService = new RoomsService(
+          {
+            hap,
+            log: getLoggerMock(),
+            config: applyConfigDefaults({
+              autoroom: true,
+              cachedRooms: [],
+              ip: "1.1.1.1",
+              token: "abc",
+            }),
+            deviceManager: deviceManagerMock,
+          },
+          setCleaning,
+          cloud
+        );
+        const initialized = roomsService.init();
+        (
+          deviceManagerMock.deviceConnected$ as unknown as Subject<MiioDevice>
+        ).next(miio.device);
+        await initialized;
+        return cloud;
+      }
+
+      test("creates a switch per room of the map, named after its ID", async () => {
+        miio.device.getRoomMap.mockResolvedValue([]);
+        const cloud = await withCloud([16, 17]);
+        expect(cloud.mapRoomIds).toHaveBeenCalledWith(
+          deviceManagerMock.device,
+          { did: undefined, ip: "1.1.1.1", token: "abc" }
+        );
+        expect(roomsService.resolvedRooms).toEqual([
+          { id: "16", name: "Room 16" },
+          { id: "17", name: "Room 17" },
+        ]);
+        expect(roomsService.services).toHaveLength(2);
+      });
+
+      test("no rooms when the map has none either", async () => {
+        miio.device.getRoomMap.mockResolvedValue([]);
+        await withCloud([]);
+        expect(roomsService.resolvedRooms).toEqual([]);
+        expect(roomsService.services).toHaveLength(0);
+      });
+
+      test("the room mapping still wins", async () => {
+        miio.device.getRoomMap.mockResolvedValue([["16", "Kitchen"]]);
+        const cloud = await withCloud([16, 17]);
+        expect(cloud.mapRoomIds).not.toHaveBeenCalled();
+        expect(roomsService.resolvedRooms).toEqual([
+          { id: "16", name: "Kitchen" },
+        ]);
+      });
+    });
+
     test("autoroom: true falls back to the cached rooms when the device fails", async () => {
       miio.device.getRoomMap.mockRejectedValue(new Error("timeout"));
       await createConnectedRoomService({
