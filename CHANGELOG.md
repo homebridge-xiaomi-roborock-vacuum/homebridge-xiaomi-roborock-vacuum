@@ -2,12 +2,10 @@
 
 ## Next
 
-## 1.12.0-beta.1
+## 1.12.0
 
+- [Feature] Robots linked to the Xiaomi Home app that report its room IDs instead of names (e.g. the Roborock S6 Pure answers `get_room_mapping` with `[[16,"990001105814"],…]`): the rooms the settings page fills in and `"autoroom": true` (with the Xiaomi Cloud) now take the names of the Xiaomi Home app's rooms. The Roborock app's names still win. node-miio `0.23.0` ([#1389](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1389), [#1388](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1388)).
 - [Feature] `"autoroom": true` with the Xiaomi Cloud: the robots that don't list their rooms (e.g. the Roborock S5) get the rooms of their map, as switches named "Room 16", "Room 17"… to rename in the Home app ([#1386](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1386)).
-
-## 1.12.0-beta.0
-
 - [Feature] Roborock S8 Pro Ultra (`roborock.vacuum.a70`): water levels (Off, Light, Medium, High, Custom), and fan speed 105 is now "Mop" (mop only, no suction) instead of "Soft", like the other S7/S8 robots. node-miio `0.22.0` ([#1384](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1384), [afharo/node-miio#131](https://github.com/afharo/node-miio/pull/131), [#1374](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/issues/1374)).
 
 ## 1.11.2
