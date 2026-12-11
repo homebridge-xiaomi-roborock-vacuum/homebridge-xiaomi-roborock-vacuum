@@ -71,7 +71,7 @@ export class RoomsService extends PluginServiceClass {
     coreContext: CoreContext,
     private readonly setCleaning: (clean: boolean) => Promise<void>,
     /** The Xiaomi Cloud (platform mode): the rooms of the robot's map, when the robot doesn't list them */
-    private readonly cloud?: Pick<CloudService, "mapRoomIds">
+    private readonly cloud?: Pick<CloudService, "mapRoomIds" | "roomNames">
   ) {
     super(coreContext);
     if (this.config.rooms && this.config.autoroom) {
@@ -337,18 +337,35 @@ export class RoomsService extends PluginServiceClass {
     try {
       const map = (await this.deviceManager.device.getRoomMap()) as RoomMapping;
       this.log.info(`INF getRoomMap | Map is ${map}`);
+      const match = {
+        did: this.config.did,
+        ip: this.config.ip,
+        token: this.config.token,
+      };
+      // Robots linked to the Xiaomi Home app may give its room IDs instead of names: the app names them
+      const unnamed = map.some(
+        ([, roomId]) =>
+          this.deviceManager.roomName(roomId) === undefined &&
+          /^\d+$/.test(`${roomId}`)
+      );
+      const homeNames =
+        unnamed && this.cloud
+          ? await this.cloud.roomNames(match)
+          : new Map<string, string>();
       // Robots of a Roborock app account: the 2nd item is the ID of a room named in the app
       const named = map.map(([id, roomId]) => ({
         id,
-        name: this.deviceManager.roomName(roomId) ?? roomId,
+        name:
+          this.deviceManager.roomName(roomId) ??
+          homeNames.get(`${roomId}`) ??
+          roomId,
       }));
       if (named.length === 0 && this.cloud) {
         // Robots without room names (e.g. the S5): the rooms of their map in the Xiaomi Cloud, without names either
-        const ids = await this.cloud.mapRoomIds(this.deviceManager.device, {
-          did: this.config.did,
-          ip: this.config.ip,
-          token: this.config.token,
-        });
+        const ids = await this.cloud.mapRoomIds(
+          this.deviceManager.device,
+          match
+        );
         if (ids.length > 0) {
           this.log.info(
             `INF getRoomMap | Xiaomi Cloud: found ${ids.length} rooms in the robot's map: ${JSON.stringify(ids)}. Rename their switches in the Home app.`

@@ -14,10 +14,14 @@ the rooms too ("vacuum the kitchen"), which works better than the room switches.
 
 There are three ways to get the room IDs:
 
-- **From the map**, in the [settings page](settings-page.md): click each room to name it. It's saved as `rooms`.
+- **From the map**, in the [settings page](settings-page.md): click each room to name it. It's saved as `rooms`. The
+  rooms named in the app are filled in, including the ones some robots only give as a long number (the ID of the room
+  in the Xiaomi Home app).
 - **Read from the robot** (`"autoroom": true`, platform only): the models that name their rooms in the app, like the
   S6, or the S4 with firmware 3.5.8_0358 or later. The rooms must be named in the app.
   With the [Roborock app](roborock-app.md), the rooms get the names given in the app.
+  With the [Xiaomi Cloud](xiaomi-cloud.md), the robots that give a long number instead of the name get the name of
+  that room in the Xiaomi Home app.
   The models that don't name their rooms (like the S5) get the rooms of their map instead, named "Room 16", "Room 17"…,
   if the [Xiaomi Cloud](xiaomi-cloud.md) is enabled. Rename their switches in the Home app.
 - **From a timer** (`"autoroom": ["Room 1", "Room 2", …]`), for the other models with room cleaning (it may not work

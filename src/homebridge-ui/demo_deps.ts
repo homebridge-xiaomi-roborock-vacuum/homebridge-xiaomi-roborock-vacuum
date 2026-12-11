@@ -254,6 +254,7 @@ export function createDemoDeps(): HandlerDeps {
         XIAOMI_SCENES.filter(
           ({ dids }) => !options?.did || dids.includes(options.did)
         ),
+      getRooms: async () => [],
       getMapFileUrl: async () => {
         throw new Error("Demo mode: no map file.");
       },

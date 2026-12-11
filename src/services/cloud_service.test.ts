@@ -39,6 +39,9 @@ function setup(
     getMapFileUrl: vi.fn(),
     download: vi.fn(),
     runScene: vi.fn(),
+    getRooms: vi.fn(async () => [
+      { id: "990001105814", name: "Kitchen", homeId: "1" },
+    ]),
   };
   const watcher = new EventEmitter() as unknown as MapWatcher;
   const deps = {
@@ -147,6 +150,42 @@ describe("CloudService", () => {
       expect.stringContaining("the session expired")
     );
     expect(log.debug).toHaveBeenCalledWith(expect.stringContaining("network"));
+  });
+
+  describe("roomNames", () => {
+    test("the Xiaomi Home app's rooms by ID, from the robot's server", async () => {
+      const { service, cloud } = setup({
+        devices: [cloudDevice({ token: "abc", server: "sg" })],
+      });
+      await expect(
+        service.roomNames({ ip: "10.0.0.1", token: "abc" })
+      ).resolves.toEqual(new Map([["990001105814", "Kitchen"]]));
+      expect(cloud.getRooms).toHaveBeenCalledWith("sg");
+    });
+
+    test("none without a session, or when they fail (in the debug logs)", async () => {
+      await expect(
+        setup({ session: undefined }).service.roomNames({ ip: "10.0.0.1" })
+      ).resolves.toEqual(new Map());
+      const { service, cloud, log } = setup({ server: "de" });
+      cloud.getRooms.mockRejectedValueOnce(new Error("network"));
+      await expect(service.roomNames({ ip: "10.0.0.1" })).resolves.toEqual(
+        new Map()
+      );
+      expect(log.debug).toHaveBeenCalledWith(
+        expect.stringContaining("failed to get the rooms of your homes")
+      );
+    });
+
+    test("none when the robot isn't in the account", async () => {
+      const { service, cloud } = setup({
+        devices: [cloudDevice({ token: "other", localip: "10.0.0.9" })],
+      });
+      await expect(
+        service.roomNames({ ip: "10.0.0.1", token: "abc" })
+      ).resolves.toEqual(new Map());
+      expect(cloud.getRooms).not.toHaveBeenCalled();
+    });
   });
 
   describe("mapRoomIds", () => {

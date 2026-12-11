@@ -25,6 +25,7 @@ function setup(options: { session?: typeof session } = { session }) {
     ]),
     getMapFileUrl: vi.fn(),
     download: vi.fn(),
+    getRooms: vi.fn().mockResolvedValue([]),
     getScenes: vi.fn().mockResolvedValue([
       {
         id: "2075222181387190272",
@@ -207,6 +208,29 @@ describe("custom UI handlers", () => {
     // The device list is reused
     await handlers["/map"]({ ip: "10.0.0.2", token: "other" });
     expect(cloud.getDevices).toHaveBeenCalledTimes(1);
+  });
+
+  test("/map: the Xiaomi Home app names the rooms the robot gives by their ID", async () => {
+    const { handlers, device, cloud } = setup();
+    device.getRoomMap.mockResolvedValueOnce([
+      [16, "990001105814"],
+      [17, 990001105811],
+    ]);
+    cloud.getRooms.mockResolvedValueOnce([
+      { id: "990001105814", name: "Cocina", homeId: "990" },
+    ]);
+    const map = await handlers["/map"]({ ip: "10.0.0.9", token: "abc" });
+    expect(cloud.getRooms).toHaveBeenCalledWith("de");
+    expect(map.rooms).toStrictEqual([
+      { id: 16, name: "Cocina" },
+      { id: 17, name: undefined },
+    ]);
+
+    // Without the Xiaomi Home rooms (e.g. an error), the IDs are left out as before
+    device.getRoomMap.mockResolvedValueOnce([[16, "990001105814"]]);
+    cloud.getRooms.mockRejectedValueOnce(new Error("network"));
+    const fallback = await handlers["/map"]({ ip: "10.0.0.9", token: "abc" });
+    expect(fallback.rooms[0]).toStrictEqual({ id: 16, name: undefined });
   });
 
   test("/map: a vacuum configured by its device ID is found in the account", async () => {

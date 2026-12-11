@@ -32,7 +32,7 @@ export interface CloudLogger {
 
 type Cloud = Pick<
   XiaomiCloud,
-  "getDevices" | "getMapFileUrl" | "download" | "runScene"
+  "getDevices" | "getMapFileUrl" | "download" | "runScene" | "getRooms"
 >;
 
 /** What the service uses from node-miio (replaced in the tests) */
@@ -174,6 +174,30 @@ export class CloudService {
       );
     }
     await cloud.runScene(server, sceneId);
+  }
+
+  /**
+   * The names of the rooms in the Xiaomi Home app, by room ID. Some robots linked to the app report these IDs in
+   * `get_room_mapping` (e.g. `[16, "990001105814"]`) instead of the names.
+   *
+   * @param match The robot's IP and token, to find its server
+   * @returns The names by room ID (empty if they can't be read: the reason is in the debug logs)
+   */
+  async roomNames(match: CloudDeviceMatch): Promise<Map<string, string>> {
+    const names = new Map<string, string>();
+    try {
+      const cloud = await this.getCloud();
+      const server = cloud && (await this.serverOf(match));
+      if (!cloud || !server) return names;
+      for (const room of await cloud.getRooms(server)) {
+        names.set(room.id, room.name);
+      }
+    } catch (error) {
+      this.log.debug(
+        `Xiaomi Cloud: failed to get the rooms of your homes: ${error}`
+      );
+    }
+    return names;
   }
 
   /**
