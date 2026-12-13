@@ -578,7 +578,10 @@ describe("MatterVacuum", () => {
         expect(roomArea()).toStrictEqual([]);
         // Cancelled in the app: only the task flag changes
         await change({ cleaningMode: "idle" });
-        expect(roomArea()).toStrictEqual([{ currentArea: null }]);
+        expect(roomArea()).toStrictEqual([
+          { selectedAreas: [] },
+          { currentArea: null },
+        ]);
         await handlers.rvcOperationalState.resume!(undefined, context);
         expect(deviceManager.device.resumeCleanRooms).not.toHaveBeenCalled();
         expect(deviceManager.device.activateCleaning).toHaveBeenCalledTimes(1);
@@ -607,9 +610,49 @@ describe("MatterVacuum", () => {
         await change({ state: "returning" });
         matter.updateAccessoryState.mockClear();
         await change({ state: "charging" });
-        expect(roomArea()).toStrictEqual([{ currentArea: null }]);
+        // And the selection: everywhere for the next one
+        expect(roomArea()).toStrictEqual([
+          { selectedAreas: [] },
+          { currentArea: null },
+        ]);
         await handlers.rvcOperationalState.resume!(undefined, context);
         expect(deviceManager.device.activateCleaning).toHaveBeenCalledTimes(1);
+      });
+
+      test("the selected rooms stay while it cleans them", async () => {
+        await cleanKitchen();
+        matter.updateAccessoryState.mockClear();
+        await change({ state: "room-cleaning", cleaningMode: "room-cleaning" });
+        await change({ state: "station-working" });
+        await change({ state: "room-cleaning" });
+        expect(roomArea()).toStrictEqual([]);
+      });
+
+      test.each([
+        ["everywhere", "cleaning"],
+        ["rooms the robot doesn't tell", "room-cleaning"],
+      ])(
+        "a cleaning started from the app (%s): not the rooms selected for the next one",
+        async (_, cleaningMode) => {
+          const handlers = handlersOf(vacuum);
+          await handlers.serviceArea.selectAreas!({ newAreas: [17] }, context);
+          matter.updateAccessoryState.mockClear();
+          await change({ state: cleaningMode, cleaningMode });
+          expect(roomArea()).toStrictEqual([{ selectedAreas: [] }]);
+          await change({ state: "paused" });
+          await handlers.rvcOperationalState.resume!(undefined, context);
+          expect(deviceManager.device.resumeCleanRooms).not.toHaveBeenCalled();
+          expect(deviceManager.device.activateCleaning).toHaveBeenCalledTimes(
+            1
+          );
+        }
+      );
+
+      test("nothing selected: nothing to reset", async () => {
+        matter.updateAccessoryState.mockClear();
+        await change({ state: "cleaning", cleaningMode: "cleaning" });
+        await change({ state: "charging", cleaningMode: "idle" });
+        expect(roomArea()).not.toContainEqual({ selectedAreas: [] });
       });
     });
 

@@ -134,6 +134,17 @@ describe("MatterVacuum, following a real node-miio Roborock vacuum (in_cleaning)
 
   afterEach(() => vacuum.stop());
 
+  test("a cleaning started from the app: not the rooms selected for the next one", async () => {
+    await handlers().serviceArea.selectAreas!({ newAreas: [17] }, context);
+    matter.updateAccessoryState.mockClear();
+    await poll({ state: 18, in_cleaning: 3 });
+    expect(matter.updateAccessoryState).toHaveBeenCalledWith(
+      vacuum.uuid,
+      "serviceArea",
+      { selectedAreas: [] }
+    );
+  });
+
   test("a mop wash mid-session keeps the rooms; the end of the task (only in_cleaning changes) clears them", async () => {
     await handlers().serviceArea.selectAreas!({ newAreas: [17] }, context);
     await handlers().rvcRunMode.changeToMode!(
@@ -163,6 +174,12 @@ describe("MatterVacuum, following a real node-miio Roborock vacuum (in_cleaning)
       vacuum.uuid,
       "serviceArea",
       { currentArea: null }
+    );
+    // The selection too: everywhere for the next one
+    expect(matter.updateAccessoryState).toHaveBeenCalledWith(
+      vacuum.uuid,
+      "serviceArea",
+      { selectedAreas: [] }
     );
     commands.length = 0;
     await handlers().rvcOperationalState.resume!(undefined, context);

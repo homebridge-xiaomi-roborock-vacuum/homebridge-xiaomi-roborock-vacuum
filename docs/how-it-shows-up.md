@@ -20,7 +20,8 @@ vacuum through Homebridge's Matter support:
 - Start, stop, pause, resume and go to the dock.
 - The rooms: pick the ones to clean in the Home app. They're read from the robot, or taken from `rooms` / `autoroom`
   when set. With the [Xiaomi Cloud](xiaomi-cloud.md) or the [Roborock app](roborock-app.md), the Home app shows
-  the room the robot is in.
+  the room the robot is in. The selection goes back to the whole home once the cleaning ends, or when a cleaning starts
+  from the robot's app (the robot doesn't tell which rooms the app sent).
 - The clean modes: one per fan speed, mop-only (on the models with a "Mop" fan speed), and vacuum & mop presets
   (Automatic, Deep clean, Quiet) on the models with a water box. What each one sets on your model: [Fan speeds and water
   levels](speeds-and-modes.md).

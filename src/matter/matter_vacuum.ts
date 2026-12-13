@@ -136,6 +136,10 @@ export class MatterVacuum {
    */
   private activeAreas: number[] = [];
   private currentRoom?: string;
+  /** Whether a cleaning session is in progress, as last seen from the robot (see {@link inSession}) */
+  private sessionActive = false;
+  /** Whether the controller started the cleaning the robot is about to report (otherwise, it came from the app) */
+  private startedHere = false;
   private registered = false;
 
   constructor(private readonly options: MatterVacuumOptions) {
@@ -339,6 +343,7 @@ export class MatterVacuum {
       : [];
     this.selectedAreas = [...selected];
     const inSession = this.inSession(state);
+    this.sessionActive = inSession;
     if (inSession) {
       this.activeAreas = this.areasToClean.map(({ areaId }) => areaId);
     }
@@ -419,6 +424,7 @@ export class MatterVacuum {
     if (areas.length === 0) {
       this.activeAreas = [];
       await this.run("clean everywhere", () => this.device.activateCleaning());
+      this.startedHere = true;
       return;
     }
     const names = areas.map(({ name }) => name).join(", ");
@@ -426,6 +432,7 @@ export class MatterVacuum {
       this.device.cleanRooms(toDeviceRoomIds(areas))
     );
     this.activeAreas = areas.map(({ areaId }) => areaId);
+    this.startedHere = true;
     // Until the Xiaomi Cloud tells which room it's in: the first one
     if (this.currentRoom === undefined) {
       await this.update("serviceArea", { currentArea: this.activeAreas[0] });
@@ -444,6 +451,7 @@ export class MatterVacuum {
     } else {
       await this.run("resume", () => device.activateCleaning());
     }
+    this.startedHere = true;
   }
 
   private async changeCleanMode(newMode: number) {
@@ -497,6 +505,13 @@ export class MatterVacuum {
       }`
     );
     this.selectedAreas = [...newAreas];
+  }
+
+  private async resetSelectedAreas(reason: string) {
+    if (this.selectedAreas.length === 0) return;
+    this.log.info(`INF matter | Selected rooms: everywhere (${reason})`);
+    this.selectedAreas = [];
+    await this.update("serviceArea", { selectedAreas: [] });
   }
 
   /** The selected areas, in the robot's order. All of them (or none) means everywhere. */
@@ -567,10 +582,26 @@ export class MatterVacuum {
    * back to the dock mid-session: the rooms would be lost when it resumes (a full cleaning, and Apple Home shows
    * "Preparing" without the room).
    *
+   * The selected rooms are reset too (everywhere), when the session ends, and when one starts from elsewhere (e.g. the
+   * robot's app): the controller would otherwise show the rooms of its last cleaning. The robot doesn't tell which rooms
+   * the app sent.
+   *
    * @param state The robot's state
    */
   private async updateSession(state: string) {
-    if (this.inSession(state)) return;
+    const inSession = this.inSession(state);
+    if (inSession !== this.sessionActive) {
+      this.sessionActive = inSession;
+      const startedHere = this.startedHere;
+      this.startedHere = false;
+      if (!inSession) {
+        await this.resetSelectedAreas("the cleaning ended");
+      } else if (!startedHere) {
+        this.activeAreas = [];
+        await this.resetSelectedAreas("a cleaning started from elsewhere");
+      }
+    }
+    if (inSession) return;
     this.activeAreas = [];
     if (this.currentRoom === undefined) {
       await this.update("serviceArea", { currentArea: null });
