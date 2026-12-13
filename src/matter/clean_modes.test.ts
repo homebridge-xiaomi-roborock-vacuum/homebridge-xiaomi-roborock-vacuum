@@ -26,7 +26,7 @@ describe("buildCleanModes", () => {
       {
         mode: 1,
         label: "Quiet Vacuum",
-        tags: [CleanModeTag.Vacuum, CleanModeTag.LowNoise, CleanModeTag.Night],
+        tags: [CleanModeTag.Vacuum, CleanModeTag.LowNoise],
         fan: 38,
         water: undefined,
       },
@@ -160,7 +160,7 @@ describe("buildCleanModes", () => {
       // Without a "water off" level, the vacuum modes keep the current water level
       [
         "Silent Vacuum",
-        [CleanModeTag.Vacuum, CleanModeTag.LowNoise, CleanModeTag.Night],
+        [CleanModeTag.Vacuum, CleanModeTag.LowNoise],
         { fan: 0, water: undefined },
       ],
       [
@@ -291,27 +291,27 @@ describe("fanTags / waterTags", () => {
     [
       "Roborock: Turbo and Max are Max and DeepClean",
       ["Soft", "Quiet", "Balanced", "Turbo", "Max", "Custom"],
-      ["LowEnergy", "LowNoise+Night", "Day", "Max", "DeepClean", "Vacation"],
+      ["LowEnergy", "LowNoise", "Day", "Max", "DeepClean", "Vacation"],
     ],
     [
       "S7 MaxV: Turbo and Max are Max, Max+ is DeepClean",
       ["Quiet", "Balanced", "Turbo", "Max", "Max+", "Custom"],
-      ["LowNoise+Night", "Day", "Max", "Max", "DeepClean", "Vacation"],
+      ["LowNoise", "Day", "Max", "Max", "DeepClean", "Vacation"],
     ],
     [
       "Viomi: the only high speed is Max",
       ["Silent", "Standard", "Medium", "Turbo"],
-      ["LowNoise+Night", "Day", "Day", "Max"],
+      ["LowNoise", "Day", "Day", "Max"],
     ],
     [
       "Dreame: Strong and Turbo are Max and DeepClean",
       ["Quiet", "Standard", "Strong", "Turbo"],
-      ["LowNoise+Night", "Day", "Max", "DeepClean"],
+      ["LowNoise", "Day", "Max", "DeepClean"],
     ],
     [
       "MIoT names",
       ["Silent", "Basic", "Strong", "Full Speed"],
-      ["LowNoise+Night", "Day", "Max", "DeepClean"],
+      ["LowNoise", "Day", "Max", "DeepClean"],
     ],
     [
       "unknown names, by position",
