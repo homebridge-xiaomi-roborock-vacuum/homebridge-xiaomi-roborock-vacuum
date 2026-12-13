@@ -541,6 +541,14 @@ describe("MatterVacuum", () => {
 
       test.each([
         ["with the robot's task flag", { cleaningMode: "room-cleaning" }],
+        [
+          "with the robot's task flag, as a full cleaning",
+          { cleaningMode: "cleaning" },
+        ],
+        [
+          "with the robot's task flag, as a zone cleaning",
+          { cleaningMode: "zone-cleaning" },
+        ],
         ["without it", {}],
       ])(
         "washing the mop mid-session keeps the rooms to resume and the room it's in (%s)",
@@ -574,6 +582,23 @@ describe("MatterVacuum", () => {
         await handlers.rvcOperationalState.resume!(undefined, context);
         expect(deviceManager.device.resumeCleanRooms).not.toHaveBeenCalled();
         expect(deviceManager.device.activateCleaning).toHaveBeenCalledTimes(1);
+      });
+
+      test("the session ends: the room it's in stays the Xiaomi Cloud's", async () => {
+        await cleanKitchen();
+        await change({ state: "room-cleaning", cleaningMode: "room-cleaning" });
+        currentRoom$.next("17");
+        await new Promise(setImmediate);
+        matter.updateAccessoryState.mockClear();
+        await change({ state: "charging", cleaningMode: "idle" });
+        expect(roomArea()).not.toContainEqual({ currentArea: null });
+      });
+
+      test("the task flag before the robot's state is known", async () => {
+        delete properties.state;
+        matter.updateAccessoryState.mockClear();
+        await change({ cleaningMode: "idle" });
+        expect(roomArea()).toStrictEqual([{ currentArea: null }]);
       });
 
       test("the session ends at the dock (no task flag)", async () => {
