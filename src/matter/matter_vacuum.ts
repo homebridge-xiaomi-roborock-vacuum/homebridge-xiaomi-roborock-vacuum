@@ -79,6 +79,38 @@ function toDeviceRoomIds(areas: Area[]): number[] {
 }
 
 /**
+ * Whether the robot has a cleaning task, from its task flag (`cleaningMode`: Roborock's `in_cleaning`), which stays set
+ * while it washes the mop or recharges mid-session.
+ *
+ * @returns `undefined` when the robot doesn't report it (or reports something else, e.g. the Dreame robots' modes)
+ */
+function hasCleaningTask(cleaningMode: unknown): boolean | undefined {
+  switch (cleaningMode) {
+    case "idle":
+      return false;
+    case "cleaning":
+    case "zone-cleaning":
+    case "room-cleaning":
+      return true;
+  }
+  return undefined;
+}
+
+/**
+ * The operational states that are part of a cleaning session, for the robots without a task flag: cleaning, paused,
+ * an error, and the dock's chores (washing the mop, emptying the dust bin...) or going back to it mid-session.
+ */
+const SESSION_STATES = new Set<OperationalState>([
+  OperationalState.Running,
+  OperationalState.Paused,
+  OperationalState.Error,
+  OperationalState.SeekingCharger,
+  OperationalState.CleaningMop,
+  OperationalState.EmptyingDustBin,
+  OperationalState.FillingWaterTank,
+]);
+
+/**
  * The vacuum as a Matter Robotic Vacuum Cleaner (`serviceType: "vacuum"`), the native robot vacuum of Apple Home and
  * the other Matter controllers: start/stop, pause/resume, go to the dock, the clean modes (fan speed and water
  * level), the rooms, the battery and the errors.
@@ -286,10 +318,10 @@ export class MatterVacuum {
   /**
    * The rooms selected before a restart: Homebridge caches the selection (and the room it was in), but the plugin starts
    * with none (cleaning everywhere, while the controller still shows the rooms). Only the rooms that still exist are
-   * kept. While it's cleaning or paused, they're also the rooms to resume (a guess: the selection it started with).
+   * kept. During a cleaning session, they're also the rooms to resume (a guess: the selection it started with).
    *
    * @param state The robot's state
-   * @returns The room it was in, while cleaning or paused (otherwise `null`)
+   * @returns The room it was in, during a cleaning session (otherwise `null`)
    */
   private async restoreAreas(state: string): Promise<number | null> {
     let cached: Record<string, unknown> | undefined;
@@ -306,16 +338,33 @@ export class MatterVacuum {
       ? (cached.selectedAreas as number[]).filter(known)
       : [];
     this.selectedAreas = [...selected];
-    const operationalState = toOperationalState(state, this.batteryLevel);
-    const inSession =
-      operationalState === OperationalState.Running ||
-      operationalState === OperationalState.Paused;
+    const inSession = this.inSession(state);
     if (inSession) {
       this.activeAreas = this.areasToClean.map(({ areaId }) => areaId);
     }
     return inSession && known(cached?.currentArea)
       ? (cached?.currentArea as number)
       : null;
+  }
+
+  /**
+   * Whether a cleaning session is in progress: not only while cleaning or paused, also while the robot washes its mop
+   * or goes back to the dock mid-session. The rooms to resume and the room it's in are kept until it ends.
+   *
+   * @param state The robot's state
+   */
+  private inSession(state: string): boolean {
+    const operationalState = toOperationalState(state, this.batteryLevel);
+    if (
+      operationalState === OperationalState.Running ||
+      operationalState === OperationalState.Paused
+    ) {
+      return true;
+    }
+    return (
+      hasCleaningTask(this.deviceManager.property("cleaningMode")) ??
+      (operationalState !== undefined && SESSION_STATES.has(operationalState))
+    );
   }
 
   public stop() {
@@ -463,6 +512,12 @@ export class MatterVacuum {
       case "state":
         await this.updateOperationalState(`${value}`);
         break;
+      // The task flag can change without the state, e.g. a session cancelled while recharging mid-session
+      case "cleaningMode":
+        await this.updateSession(
+          `${this.deviceManager.property("state") ?? ""}`
+        );
+        break;
       case "batteryLevel": {
         const level = Number(value);
         await this.update("powerSource", {
@@ -496,9 +551,6 @@ export class MatterVacuum {
     const running =
       operationalState === OperationalState.Running ||
       operationalState === OperationalState.Paused;
-    if (!running) {
-      this.activeAreas = [];
-    }
     await this.update("rvcOperationalState", { operationalState });
     await this.update("rvcRunMode", {
       currentMode: running ? RunMode.Cleaning : RunMode.Idle,
@@ -506,7 +558,21 @@ export class MatterVacuum {
     await this.update("powerSource", {
       batChargeState: toBatChargeState(state === "charging", battery),
     });
-    if (!running && this.currentRoom === undefined) {
+    // After the updates: node-miio sets the task flag after the state, in the same poll
+    await this.updateSession(state);
+  }
+
+  /**
+   * Once the cleaning session ends: no rooms to resume, nor a room it's in. Not when it only washes its mop or goes
+   * back to the dock mid-session: the rooms would be lost when it resumes (a full cleaning, and Apple Home shows
+   * "Preparing" without the room).
+   *
+   * @param state The robot's state
+   */
+  private async updateSession(state: string) {
+    if (this.inSession(state)) return;
+    this.activeAreas = [];
+    if (this.currentRoom === undefined) {
       await this.update("serviceArea", { currentArea: null });
     }
   }
