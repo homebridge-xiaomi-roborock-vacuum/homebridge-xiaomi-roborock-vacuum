@@ -32,8 +32,11 @@ To set it up:
    or in `bridge`. In the Homebridge UI, it's in the bridge settings (Homebridge's
    [Enabling Matter](https://github.com/homebridge-plugins/homebridge-matter/wiki/Enabling-Matter) guide shows where). On a child bridge, also set `"externalsOnly": true`
    (**Externals Only** in the UI, Homebridge 2.5 or later): the vacuums are paired on their own (see below), so the
-   child bridge's own Matter bridge stays empty, and the Home app would list it as a "Not Supported" accessory. Matter
-   needs IPv6 on the host: see [Troubleshooting](troubleshooting.md#matter).
+   child bridge's own Matter bridge stays empty, and the Home app would list it as a "Not Supported" accessory. If you
+   only want the robot vacuum (none of the plugin's HomeKit switches and sensors), also turn off HAP on the child
+   bridge (`"hap": { "enabled": false }`, **Enable HAP** off in the UI): otherwise its HomeKit bridge keeps showing up
+   in the Home app's nearby accessories, waiting to be paired. Matter needs IPv6 on the host: see
+   [Troubleshooting](troubleshooting.md#matter).
 
    ```json
    {

@@ -2,6 +2,8 @@
 
 ## Next
 
+- [Docs] Matter: when only the robot vacuum is wanted, turn off HAP on the child bridge too, so its HomeKit bridge stops showing up in the Home app's nearby accessories ([#1232](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/issues/1232)).
+
 - [Bug] Matter (`"serviceType": "vacuum"`): Apple Home listed the quiet fan speeds (Quiet, Silent) twice, as "Low Noise" and "Night". Apple Home shows a clean mode per tag, so each speed now has a single one: LowNoise ([#1232](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/issues/1232)).
 
 ## 1.12.0

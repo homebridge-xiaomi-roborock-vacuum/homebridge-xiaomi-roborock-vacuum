@@ -33,6 +33,8 @@ for these:
 - **Two accessories under "Add Accessory → Nearby"**, one of them "Not Supported" once added: it's the child bridge's
   Matter bridge, empty because the vacuum is paired on its own. Set `"externalsOnly": true` in the child bridge's
   `matter` settings ([how](how-it-shows-up.md#robot-vacuum-matter)), and remove that accessory from the Home app.
+  If the other one is the child bridge's HomeKit bridge and you don't use the plugin's HomeKit switches and sensors,
+  turn off HAP on the child bridge (`"hap": { "enabled": false }`).
 - **Docker**: run the container with `network_mode: host`, as in Homebridge's
   [Docker guide](https://github.com/homebridge/homebridge/wiki/Install-Homebridge-on-Docker). If the Home app can't find or reach the vacuum, check that
   the host has a LAN IPv6 address (not only `fe80::…`): Docker enables IP forwarding, which makes Linux ignore the
