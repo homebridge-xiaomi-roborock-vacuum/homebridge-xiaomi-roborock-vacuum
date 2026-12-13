@@ -19,19 +19,20 @@ export interface CleanMode {
   levels: { fan?: number; water?: number; mop?: number };
 }
 
-const { Auto, Day, DeepClean, LowEnergy, LowNoise, Max, Min, Night, Vacation } =
+const { Auto, Day, DeepClean, LowEnergy, LowNoise, Max, Min, Vacation } =
   CleanModeTag;
 
 /**
- * Tags of the fan speeds by (lowercased) name, following their meaning in the Matter spec: LowNoise / Night (quiet, for
- * the night), LowEnergy, Day (suitable while people are around: the everyday speeds), Max (the highest setting),
+ * Tags of the fan speeds by (lowercased) name, following their meaning in the Matter spec: LowNoise (quiet), LowEnergy, Day (suitable while people are around: the everyday speeds), Max (the highest setting),
  * DeepClean (more thorough). The high speeds are tagged by rank instead (see {@link fanTags}). "Custom" is Vacation,
- * the closest there is (users rely on finding it). Keep it in sync with matterbridge-xiaomi-roborock's `fanTags`.
+ * the closest there is (users rely on finding it). One intensity tag per speed: Apple Home lists a clean mode per tag
+ * (Quiet with LowNoise and Night showed up twice, as "Low Noise" and "Night", #1232). Keep it in sync with
+ * matterbridge-xiaomi-roborock's `fanTags`.
  */
 const FAN_TAGS: Record<string, CleanModeTag[]> = {
-  quiet: [LowNoise, Night],
-  silent: [LowNoise, Night],
-  silence: [LowNoise, Night],
+  quiet: [LowNoise],
+  silent: [LowNoise],
+  silence: [LowNoise],
   gentle: [LowEnergy],
   soft: [LowEnergy],
   balanced: [Day],

@@ -2,6 +2,8 @@
 
 ## Next
 
+- [Bug] Matter (`"serviceType": "vacuum"`): Apple Home listed the quiet fan speeds (Quiet, Silent) twice, as "Low Noise" and "Night". Apple Home shows a clean mode per tag, so each speed now has a single one: LowNoise ([#1232](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/issues/1232)).
+
 ## 1.12.0
 
 - [Feature] Robots linked to the Xiaomi Home app that report its room IDs instead of names (e.g. the Roborock S6 Pure answers `get_room_mapping` with `[[16,"990001105814"],…]`): the rooms the settings page fills in and `"autoroom": true` (with the Xiaomi Cloud) now take the names of the Xiaomi Home app's rooms. The Roborock app's names still win. node-miio `0.23.0` ([#1389](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1389), [#1388](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1388)).
