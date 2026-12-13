@@ -642,7 +642,9 @@ describe("MatterVacuum", () => {
           await change({ state: "paused" });
           await handlers.rvcOperationalState.resume!(undefined, context);
           expect(deviceManager.device.resumeCleanRooms).not.toHaveBeenCalled();
-          expect(deviceManager.device.activateCleaning).toHaveBeenCalledTimes(1);
+          expect(deviceManager.device.activateCleaning).toHaveBeenCalledTimes(
+            1
+          );
         }
       );
 
