@@ -2,7 +2,7 @@
 
 ## Next
 
-- [Bug] Matter (`"serviceType": "vacuum"`): when the robot washed its mop (or went back to the dock to recharge) in the middle of a room cleaning, the plugin took it as the end of the cleaning. It forgot the rooms, so resuming from the controller cleaned everywhere, and the room it was in was cleared (Apple Home showed "Preparing"). They're now kept until the cleaning ends, as the robot's task flag (`in_cleaning`) tells, or, without it, until it's back at the dock (#PR).
+- [Bug] Matter (`"serviceType": "vacuum"`): when the robot washed its mop (or went back to the dock to recharge) in the middle of a room cleaning, the plugin took it as the end of the cleaning. It forgot the rooms, so resuming from the controller cleaned everywhere, and the room it was in was cleared (Apple Home showed "Preparing"). They're now kept until the cleaning ends, as the robot's task flag (`in_cleaning`) tells, or, without it, until it's back at the dock ([#1394](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1394)).
 
 ## 1.12.1
 
