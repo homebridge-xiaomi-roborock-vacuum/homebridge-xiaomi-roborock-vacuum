@@ -407,6 +407,23 @@ describe("MatterVacuum", () => {
       vacuum.stop();
     });
 
+    test("while washing its mop mid-session: the same", async () => {
+      cachedAreas({ selectedAreas: [17], currentArea: 17 });
+      Object.assign(properties, {
+        state: "station-working",
+        cleaningMode: "room-cleaning",
+      });
+      const vacuum = createVacuum();
+      await vacuum.register();
+      await new Promise(setImmediate);
+      expect(lastUpdate("serviceArea")).toStrictEqual({
+        supportedAreas: expect.any(Array),
+        selectedAreas: [17],
+        currentArea: 17,
+      });
+      vacuum.stop();
+    });
+
     test("nothing cached, or it can't be read: everywhere", async () => {
       matter.getAccessoryState.mockRejectedValueOnce(new Error("not ready"));
       const vacuum = createVacuum();
@@ -498,6 +515,102 @@ describe("MatterVacuum", () => {
         currentMode: RunMode.Idle,
       });
       expect(lastUpdate("serviceArea")).toStrictEqual({ currentArea: null });
+    });
+
+    describe("a cleaning session", () => {
+      const change = async (values: Record<string, unknown>) => {
+        Object.assign(properties, values);
+        for (const [key, value] of Object.entries(values)) {
+          stateChanged$.next({ key, value });
+        }
+        await new Promise(setImmediate);
+      };
+      const cleanKitchen = async () => {
+        const handlers = handlersOf(vacuum);
+        await handlers.serviceArea.selectAreas!({ newAreas: [17] }, context);
+        await handlers.rvcRunMode.changeToMode!(
+          { newMode: RunMode.Cleaning },
+          context
+        );
+        return handlers;
+      };
+      const roomArea = () =>
+        matter.updateAccessoryState.mock.calls
+          .filter(([, name]) => name === "serviceArea")
+          .map(([, , attributes]) => attributes);
+
+      test.each([
+        ["with the robot's task flag", { cleaningMode: "room-cleaning" }],
+        [
+          "with the robot's task flag, as a full cleaning",
+          { cleaningMode: "cleaning" },
+        ],
+        [
+          "with the robot's task flag, as a zone cleaning",
+          { cleaningMode: "zone-cleaning" },
+        ],
+        ["without it", {}],
+      ])(
+        "washing the mop mid-session keeps the rooms to resume and the room it's in (%s)",
+        async (_, flag) => {
+          const handlers = await cleanKitchen();
+          await change({ state: "room-cleaning", ...flag });
+          matter.updateAccessoryState.mockClear();
+          await change({ state: "station-working" });
+          expect(lastUpdate("rvcOperationalState")).toStrictEqual({
+            operationalState: OperationalState.CleaningMop,
+          });
+          await change({ state: "returning" });
+          await change({ state: "paused" });
+          expect(roomArea()).toStrictEqual([]);
+          await handlers.rvcOperationalState.resume!(undefined, context);
+          expect(deviceManager.device.resumeCleanRooms).toHaveBeenCalledWith([
+            17,
+          ]);
+        }
+      );
+
+      test("recharging mid-session (task flag): kept until the task ends", async () => {
+        const handlers = await cleanKitchen();
+        await change({ state: "room-cleaning", cleaningMode: "room-cleaning" });
+        matter.updateAccessoryState.mockClear();
+        await change({ state: "charging" });
+        expect(roomArea()).toStrictEqual([]);
+        // Cancelled in the app: only the task flag changes
+        await change({ cleaningMode: "idle" });
+        expect(roomArea()).toStrictEqual([{ currentArea: null }]);
+        await handlers.rvcOperationalState.resume!(undefined, context);
+        expect(deviceManager.device.resumeCleanRooms).not.toHaveBeenCalled();
+        expect(deviceManager.device.activateCleaning).toHaveBeenCalledTimes(1);
+      });
+
+      test("the session ends: the room it's in stays the Xiaomi Cloud's", async () => {
+        await cleanKitchen();
+        await change({ state: "room-cleaning", cleaningMode: "room-cleaning" });
+        currentRoom$.next("17");
+        await new Promise(setImmediate);
+        matter.updateAccessoryState.mockClear();
+        await change({ state: "charging", cleaningMode: "idle" });
+        expect(roomArea()).not.toContainEqual({ currentArea: null });
+      });
+
+      test("the task flag before the robot's state is known", async () => {
+        delete properties.state;
+        matter.updateAccessoryState.mockClear();
+        await change({ cleaningMode: "idle" });
+        expect(roomArea()).toStrictEqual([{ currentArea: null }]);
+      });
+
+      test("the session ends at the dock (no task flag)", async () => {
+        const handlers = await cleanKitchen();
+        await change({ state: "room-cleaning" });
+        await change({ state: "returning" });
+        matter.updateAccessoryState.mockClear();
+        await change({ state: "charging" });
+        expect(roomArea()).toStrictEqual([{ currentArea: null }]);
+        await handlers.rvcOperationalState.resume!(undefined, context);
+        expect(deviceManager.device.activateCleaning).toHaveBeenCalledTimes(1);
+      });
     });
 
     test("an unknown state (#1314): stopped, not the previous state", async () => {
