@@ -14,8 +14,8 @@ export interface WaterTankConfig {
 /**
  * An occupancy sensor that is "occupied" when the robot reports a water shortage (#1169).
  *
- * It relies on node-miio's `waterShortage` property (`water_shortage_status`), only reported by some models
- * (usually the ones with a self-refilling dock).
+ * It relies on node-miio's `waterShortage` property: `water_shortage_status` on the models that report it, and the dock
+ * error and status of the mop-washing docks (node-miio 0.24.1+). Those clear once the dock uses water again.
  */
 export class WaterTankService extends PluginServiceClass {
   private readonly service: Service;
