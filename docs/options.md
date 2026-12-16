@@ -42,16 +42,16 @@ Each vacuum in `devices` takes these options. They're all in the Homebridge UI's
 
 **Sensors**
 
-| Option                | Default | Description                                                                                                                                                        |
-| --------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `dock`                | `false` | Detected while the robot is in the dock                                                                                                                            |
-| `cleaningSensor`      | `false` | Detected while the robot cleans (not while it's paused or going back to the dock): the Home app can notify when it starts. Named "<name> <`cleanword`>"            |
-| `roomSensors`         | `false` | One per room, detected while the robot is in it (Roborock, needs the [Xiaomi Cloud](xiaomi-cloud.md) or the [Roborock app](roborock-app.md))                       |
-| `waterTankEmpty`      | `false` | Detected when the clean water tank is empty (the models that report it, usually with a self-refilling dock)                                                        |
-| `errorSensor`         | `false` | Detected while the robot reports an error (e.g. stuck): for notifications and automations. The error is in the logs                                                |
-| `maintenanceSensor`   | `false` | Detected when the brushes, the filter or the sensors need maintenance: for notifications and automations                                                           |
-| `dustBin`             | `false` | A lock, secured when the robot reports that the dust bin is full                                                                                                   |
-| `disableCareServices` | `false` | Hide the remaining life of the brushes, filter and sensors (they can be reset after replacing them, on Roborock). Hidden by default with `"serviceType": "vacuum"` |
+| Option                | Default | Description                                                                                                                                                                           |
+| --------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dock`                | `false` | Detected while the robot is in the dock                                                                                                                                               |
+| `cleaningSensor`      | `false` | Detected while the robot cleans (not while it's paused or going back to the dock): the Home app can notify when it starts. Named "<name> <`cleanword`>"                               |
+| `roomSensors`         | `false` | One per room, detected while the robot is in it (Roborock, needs the [Xiaomi Cloud](xiaomi-cloud.md) or the [Roborock app](roborock-app.md))                                          |
+| `waterTankEmpty`      | `false` | Detected when the clean water tank is empty (robots with a mop-washing dock, and models that report it). On mop-washing docks it clears after a refill once the dock uses water again |
+| `errorSensor`         | `false` | Detected while the robot reports an error (e.g. stuck): for notifications and automations. The error is in the logs                                                                   |
+| `maintenanceSensor`   | `false` | Detected when the brushes, the filter or the sensors need maintenance: for notifications and automations                                                                              |
+| `dustBin`             | `false` | A lock, secured when the robot reports that the dust bin is full                                                                                                                      |
+| `disableCareServices` | `false` | Hide the remaining life of the brushes, filter and sensors (they can be reset after replacing them, on Roborock). Hidden by default with `"serviceType": "vacuum"`                    |
 
 **Rooms and zones**
 
