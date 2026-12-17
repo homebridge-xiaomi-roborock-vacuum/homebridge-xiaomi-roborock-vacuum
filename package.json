@@ -68,7 +68,7 @@
     "rxjs": "^7.5.6"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
     "homebridge": "2.5.1",
     "oxfmt": "0.82.0",
