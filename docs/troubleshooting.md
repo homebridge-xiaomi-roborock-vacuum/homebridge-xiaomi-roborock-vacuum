@@ -21,6 +21,15 @@ npx node-miio protocol call 192.168.1.150 miIO.info --token abcdef1234567890abcd
 Try a couple of times, in case of a network glitch. If it answers, try other commands as explained in
 [node-miio's docs](https://github.com/afharo/node-miio/blob/main/docs/protocol.md#testing-commands).
 
+If it never answers (`handshake timeout`) but the robot works in its app, your network may block UDP between Homebridge
+and the robot (port 54321: guest networks, VLANs, different subnets, some FRITZ!Box setups). Let UDP through in your
+router, or enable the [Xiaomi Cloud](xiaomi-cloud.md): the plugin then sends the commands through it. This checks that
+the robot answers that way:
+
+```sh
+npx node-miio cloud call 192.168.1.150 miIO.info
+```
+
 ## Matter
 
 For general Matter issues (ports, pairing, "No Response"), see the troubleshooting section of Homebridge's

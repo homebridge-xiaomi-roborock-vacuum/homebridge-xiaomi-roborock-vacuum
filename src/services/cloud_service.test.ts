@@ -39,6 +39,7 @@ function setup(
     getMapFileUrl: vi.fn(),
     download: vi.fn(),
     runScene: vi.fn(),
+    call: vi.fn(),
     getRooms: vi.fn(async () => [
       { id: "990001105814", name: "Kitchen", homeId: "1" },
     ]),
@@ -360,6 +361,42 @@ describe("CloudService", () => {
       await expect(
         setup().service.runScene("1", { did: "404" })
       ).rejects.toThrow("the robot is not in your Xiaomi account");
+    });
+  });
+
+  describe("fallbackFor", () => {
+    test("the robot in the account, to reach it through the cloud", async () => {
+      const { service, cloud } = setup({
+        devices: [
+          cloudDevice({ did: "1", token: "other" }),
+          cloudDevice({ did: "2", token: "abc", server: "sg", model: "m.v.1" }),
+        ],
+      });
+      await expect(
+        service.fallbackFor({ ip: "192.168.1.2", token: "abc" })
+      ).resolves.toStrictEqual({
+        cloud,
+        server: "sg",
+        did: "2",
+        model: "m.v.1",
+      });
+    });
+
+    test("the configured server wins", async () => {
+      const { service } = setup({ server: "de" });
+      await expect(service.fallbackFor({ did: "1" })).resolves.toMatchObject({
+        server: "de",
+        did: "1",
+      });
+    });
+
+    test("undefined without a session, or when the robot isn't in the account", async () => {
+      await expect(
+        setup({ session: undefined }).service.fallbackFor({ did: "1" })
+      ).resolves.toBeUndefined();
+      await expect(
+        setup().service.fallbackFor({ did: "unknown", token: "x", ip: "x" })
+      ).resolves.toBeUndefined();
     });
   });
 });

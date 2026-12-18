@@ -50,6 +50,17 @@ export type DeviceLocator = (
   current: DeviceLocation
 ) => Promise<DeviceLocation | undefined>;
 
+/**
+ * How to reach the robot through the Xiaomi Cloud when it doesn't answer over UDP (e.g. routers that drop UDP between
+ * networks).
+ *
+ * @param current Where the robot is
+ * @returns The robot in the Xiaomi account, or `undefined` if unknown
+ */
+export type CloudFallbackProvider = (
+  current: DeviceLocation
+) => Promise<miio.CloudFallbackOptions | undefined>;
+
 /** `null` when the error is cleared (node-miio >= 0.5.0) */
 export type { ErrorChangedEvent, StateChangedEvent };
 
@@ -110,6 +121,8 @@ export class DeviceManager {
   public readonly deviceConnected$ = this.internalDevice$.pipe(filter(Boolean));
 
   private connectingPromise: Promise<void> | null = null;
+  /** How the robot was reached on the last poll (miIO robots with the Xiaomi Cloud fallback) */
+  private transport?: "local" | "cloud";
   private statePollingSubscription: Subscription | null = null;
   private connectRetry = setTimeout(() => void 0, 100); // Noop timeout only to initialise the property
   constructor(
@@ -119,7 +132,9 @@ export class DeviceManager {
     /** Finds the robot again when it stops answering (with the platform's `cloud` option) */
     private readonly locate?: DeviceLocator,
     /** Connects without miIO (with the platform's `roborock` option) */
-    private readonly connector?: DeviceConnector
+    private readonly connector?: DeviceConnector,
+    /** Goes through the Xiaomi Cloud when the robot doesn't answer locally (with the platform's `cloud` option) */
+    private readonly cloudFallback?: CloudFallbackProvider
   ) {
     if (connector) {
       this.ip = config.ip ?? "";
@@ -294,10 +309,20 @@ export class DeviceManager {
       this.roomNames = connected.roomNames ?? new Map();
       this.ip = miio.roborockApiOf(device)?.address ?? this.ip;
     } else {
+      const cloud = await this.cloudFallback?.({
+        ip: this.ip,
+        token: this.token,
+      }).catch((error) => {
+        this.log.debug(
+          `DEB getDevice | The Xiaomi Cloud fallback isn't available: ${error}`
+        );
+        return undefined;
+      });
       device = await miio.device({
         address: this.ip,
         token: this.token,
         logger: miioLogger,
+        ...(cloud && { cloud }),
       });
     }
 
@@ -308,6 +333,8 @@ export class DeviceManager {
       this.log.setModel(this.model);
 
       this.log.info("STA getDevice | Connected to: %s", this.ip);
+      this.transport = undefined;
+      this.reportTransport();
       this.log.info("STA getDevice | Model: " + this.model);
       this.log.info("STA getDevice | State: " + this.property("state"));
       this.reportUnknownState(this.property("state"));
@@ -383,6 +410,7 @@ export class DeviceManager {
       );
 
       this.failedPolls = 0;
+      this.reportTransport();
       for (const key in state) {
         if (key === "error") {
           this.internalErrorChanged$.next(state[key] as ErrorChangedEvent);
@@ -393,6 +421,28 @@ export class DeviceManager {
     } catch (err) {
       this.log.error(`getState | %j`, err);
       await this.reconnectIfMoved();
+    }
+  }
+
+  /**
+   * Logs when the robot starts or stops going through the Xiaomi Cloud (it doesn't answer over UDP).
+   */
+  private reportTransport() {
+    const transport = miio.cloudFallbackApiOf(
+      this.internalDevice$.value
+    )?.transport;
+    if (!transport || transport === this.transport) return;
+    const previous = this.transport;
+    this.transport = transport;
+    if (transport === "cloud") {
+      this.log.warn(
+        `WAR transport | The robot doesn't answer on the local network (UDP port 54321): using the Xiaomi Cloud. ` +
+          `Commands are slower and need the internet. Check that your router lets UDP through between Homebridge and the robot (e.g. guest networks or VLANs).`
+      );
+    } else if (previous) {
+      this.log.info(
+        "INF transport | The robot answers on the local network again."
+      );
     }
   }
 

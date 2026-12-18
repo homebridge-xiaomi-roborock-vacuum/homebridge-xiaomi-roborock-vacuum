@@ -2,6 +2,8 @@
 
 ## Next
 
+- [Feature] Xiaomi Cloud (`cloud` option): when a Mi Home robot doesn't answer on the local network (some routers drop UDP between networks, e.g. guest networks or VLANs on a FRITZ!Box), its commands go through the Xiaomi Cloud, and back to the local network once the robot answers there again. The logs say when it switches. node-miio `0.25.0` ([afharo/node-miio#149](https://github.com/afharo/node-miio/pull/149), [#444](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/issues/444), [#712](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/issues/712)).
+
 ## 1.13.1
 
 - [Bug] `waterTankEmpty`: the sensor never detected an empty tank on robots with a mop-washing dock (e.g. the Roborock S8 Pro Ultra and Saros 20). Their docks don't report a water shortage: they report a dock error and the dock's status instead, which the sensor now follows too. After a refill, it clears once the dock uses water again (e.g. when the robot comes back to wash its mop), like the warning in the Roborock app. node-miio `0.24.1` ([afharo/node-miio#145](https://github.com/afharo/node-miio/pull/145), [#1374](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/issues/1374)).
