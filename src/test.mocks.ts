@@ -113,6 +113,8 @@ export const miio = {
       configureLogging: vi.fn(),
       // Only robots of a Roborock app account have a Roborock connection
       roborockApiOf: vi.fn().mockReturnValue(undefined),
+      // Only miIO robots with the `cloud` option have a cloud fallback
+      cloudFallbackApiOf: vi.fn().mockReturnValue(undefined),
       // node-miio's own (pure functions of the state)
       isCleaningState: actual.isCleaningState,
       isKnownVacuumState: actual.isKnownVacuumState,

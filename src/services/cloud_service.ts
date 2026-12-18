@@ -5,6 +5,7 @@ import {
   MapWatcher,
   XiaomiCloud,
   type CloudDeviceMatch,
+  type CloudFallbackOptions,
   type CloudServer,
   type CloudSession,
   type MapWatcherDevice,
@@ -32,7 +33,7 @@ export interface CloudLogger {
 
 type Cloud = Pick<
   XiaomiCloud,
-  "getDevices" | "getMapFileUrl" | "download" | "runScene" | "getRooms"
+  "getDevices" | "getMapFileUrl" | "download" | "runScene" | "getRooms" | "call"
 >;
 
 /** What the service uses from node-miio (replaced in the tests) */
@@ -151,6 +152,26 @@ export class CloudService {
       );
     }
     return undefined;
+  }
+
+  /**
+   * How to reach a robot through the Xiaomi Cloud when it doesn't answer over UDP.
+   *
+   * @param match What's known about the robot
+   * @returns The robot in the Xiaomi account, or `undefined` if it isn't there (or there's no session)
+   */
+  async fallbackFor(
+    match: CloudDeviceMatch
+  ): Promise<CloudFallbackOptions | undefined> {
+    const cloud = await this.getCloud();
+    const device = cloud && (await (await this.getDevices())?.find(match));
+    if (!cloud || !device) return undefined;
+    return {
+      cloud,
+      server: this.config.server ?? device.server,
+      did: device.did,
+      model: device.model,
+    };
   }
 
   /**

@@ -449,7 +449,7 @@
       },
       "cloud": {
         "title": "Xiaomi Cloud (optional)",
-        "description": "Get the robots' tokens from your Xiaomi account (so only their IP is needed), and know the room the robot is cleaning (and its position, in the logs) by downloading its map while it cleans (Roborock vacuums only). Before enabling it, log in once with `npx node-miio cloud login --qr`, as the same user that runs Homebridge. The session is saved in node-miio's config directory (your password is never stored).",
+        "description": "Get the robots' tokens from your Xiaomi account (so only their IP is needed), and know the room the robot is cleaning (and its position, in the logs) by downloading its map while it cleans (Roborock vacuums only). When a robot doesn't answer on the local network (e.g. routers that block UDP between networks), its commands go through the Xiaomi Cloud. Before enabling it, log in once with `npx node-miio cloud login --qr`, as the same user that runs Homebridge. The session is saved in node-miio's config directory (your password is never stored).",
         "type": "object",
         "properties": {
           "enabled": {

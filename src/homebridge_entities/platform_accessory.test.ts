@@ -383,8 +383,10 @@ describe("XiaomiRoborockVacuumPlatformAccessoryInitializer", () => {
         cloud as never,
         roborock as never
       );
-      const [, , , locate, connector] = DeviceManager.mock.calls[0];
+      const [, , , locate, connector, cloudFallback] =
+        DeviceManager.mock.calls[0];
       expect(locate).toBeUndefined();
+      expect(cloudFallback).toBeUndefined();
       const logger = { debug: vi.fn() };
       await connector!(logger);
       expect(roborock.connect).toHaveBeenCalledWith(
@@ -399,7 +401,10 @@ describe("XiaomiRoborockVacuumPlatformAccessoryInitializer", () => {
         (await import("../services/device_manager.js")).DeviceManager
       );
       DeviceManager.mockClear();
-      const cloud = { locate: vi.fn().mockResolvedValue(undefined) };
+      const cloud = {
+        locate: vi.fn().mockResolvedValue(undefined),
+        fallbackFor: vi.fn().mockResolvedValue(undefined),
+      };
       new XiaomiRoborockVacuumPlatformAccessoryInitializer(
         console as unknown as Logging,
         { name: "s5", did: "123", ip: "1.1.1.1", token: "t" },
@@ -408,13 +413,20 @@ describe("XiaomiRoborockVacuumPlatformAccessoryInitializer", () => {
         cloud as never,
         { connect: vi.fn() } as never
       );
-      const [, , , locate, connector] = DeviceManager.mock.calls[0];
+      const [, , , locate, connector, cloudFallback] =
+        DeviceManager.mock.calls[0];
       expect(connector).toBeUndefined();
       await locate!({ ip: "1.1.1.1", token: "t" });
       expect(cloud.locate).toHaveBeenCalledWith(
         { did: "123", ip: "1.1.1.1", token: "t" },
         { fresh: true }
       );
+      await cloudFallback!({ ip: "1.1.1.1", token: "t" });
+      expect(cloud.fallbackFor).toHaveBeenCalledWith({
+        did: "123",
+        ip: "1.1.1.1",
+        token: "t",
+      });
     });
   });
 

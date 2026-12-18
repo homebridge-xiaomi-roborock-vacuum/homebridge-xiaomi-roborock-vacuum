@@ -10,6 +10,12 @@ platform's `cloud` option, the plugin can:
   a reset Wi-Fi). A fixed IP in your router is still the most reliable.
 - **Know the room the robot is in** (Roborock): the plugin downloads the map while it cleans (every 10 seconds), for
   `roomSensors` and the Matter vacuum's current room. Its position also goes to the logs.
+- **Reach the robot when your network blocks it**: the plugin talks to Mi Home robots over UDP (port 54321). Some
+  routers drop UDP between networks (e.g. a guest network or VLANs on a FRITZ!Box) while the rest works. When the
+  robot doesn't answer locally, the plugin sends its commands through the Xiaomi Cloud instead, and goes back to the
+  local network as soon as the robot answers there again (it checks every 5 minutes). The logs say when it happens:
+  `The robot doesn't answer on the local network (UDP port 54321): using the Xiaomi Cloud`. Commands are slower that
+  way, and need the internet, so letting UDP through in your router is still best.
 
 To set it up:
 

@@ -92,6 +92,9 @@ export class XiaomiRoborockVacuumPlatformAccessoryInitializer {
               { duid: config.duid as string, ip: config.ip },
               logger
             )
+        : undefined,
+      cloud && !config.duid
+        ? (current) => cloud.fallbackFor({ did: config.did, ...current })
         : undefined
     );
     deviceManager.deviceConnected$.pipe(first()).subscribe(() => {
