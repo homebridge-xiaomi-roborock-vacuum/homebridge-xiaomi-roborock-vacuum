@@ -73,7 +73,7 @@
     "homebridge": "2.5.1",
     "oxfmt": "0.82.0",
     "oxlint": "1.97.0",
-    "rimraf": "6.1.4",
+    "rimraf": "6.1.5",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   },
