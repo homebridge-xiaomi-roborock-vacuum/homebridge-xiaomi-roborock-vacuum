@@ -47,6 +47,8 @@ export interface MatterVacuumOptions {
   rooms: ResolvedRoom[];
   /** The room the robot is in (from the Xiaomi Cloud's map, when enabled) */
   currentRoom$?: Observable<string | undefined>;
+  /** What the UUID is generated from (see `matterIdentity`). Without it: the `did`, or the name */
+  uuidSeed?: string;
 }
 
 interface Area {
@@ -147,7 +149,7 @@ export class MatterVacuum {
     this.log = options.log;
     this.deviceManager = options.deviceManager;
     this.uuid = this.matter.uuid.generate(
-      `${PLUGIN_NAME}-matter-${options.config.did ?? options.config.name}`
+      `${PLUGIN_NAME}-matter-${options.uuidSeed ?? options.config.did ?? options.config.name}`
     );
     this.cleanModes = buildCleanModes(
       options.speedModes,

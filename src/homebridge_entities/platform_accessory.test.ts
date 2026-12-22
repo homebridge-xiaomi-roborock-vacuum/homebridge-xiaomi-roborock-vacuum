@@ -6,6 +6,10 @@ import {
   XiaomiRoborockVacuumAccessoryMock,
 } from "./platform_accessory.test.mock.js";
 
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import { Service, Categories, Characteristic } from "@homebridge/hap-nodejs";
 import type { API, Logging } from "homebridge";
 import { Subject } from "rxjs";
@@ -248,6 +252,35 @@ describe("XiaomiRoborockVacuumPlatformAccessoryInitializer", () => {
         await new Promise((resolve) => setTimeout(resolve, 0));
         return { initializer, initialized };
       };
+
+      test("keeps the Matter accessory when the did is added later (#1232)", async () => {
+        const storage = await mkdtemp(join(tmpdir(), "hb-storage-"));
+        try {
+          await mkdir(join(storage, "homebridge-xiaomi-roborock-vacuum"));
+          await writeFile(
+            join(storage, "homebridge-xiaomi-roborock-vacuum", "matter.json"),
+            JSON.stringify([{ name: "test", seed: "test" }])
+          );
+          Object.assign(homebridge, {
+            user: { storagePath: () => storage },
+          });
+          await start(true);
+          // Reading the file takes a few more turns of the event loop
+          await vi.waitFor(() =>
+            expect(matter.registerPlatformAccessories).toHaveBeenCalledWith(
+              "homebridge-xiaomi-roborock-vacuum",
+              "XiaomiRoborockVacuum",
+              [
+                expect.objectContaining({
+                  UUID: "uuid:homebridge-xiaomi-roborock-vacuum-matter-test",
+                }),
+              ]
+            )
+          );
+        } finally {
+          await rm(storage, { recursive: true, force: true });
+        }
+      });
 
       test("registers the Matter vacuum, with the rooms", async () => {
         const { initializer, initialized } = await start(true);
