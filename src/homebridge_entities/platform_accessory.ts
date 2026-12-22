@@ -79,7 +79,6 @@ export class XiaomiRoborockVacuumPlatformAccessoryInitializer {
       config = { ...config, serviceType: "fan" };
     }
     const deviceManager = new DeviceManager(
-      api.hap,
       this.log,
       config,
       cloud && !config.duid

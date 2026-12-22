@@ -1,4 +1,4 @@
-import { createHomebridgeMock, miio } from "../test.mocks.js";
+import { miio } from "../test.mocks.js";
 import { getLoggerMock } from "../utils/logger.mock.js";
 import "./device_manager.test.mock.js";
 
@@ -23,15 +23,15 @@ describe("DeviceManager", () => {
 
   describe("constructor", () => {
     test("Fails if no IP provided", () => {
-      expect(
-        () => new DeviceManager(createHomebridgeMock().hap, log, {})
-      ).toThrow("You must provide an ip address of the vacuum cleaner");
+      expect(() => new DeviceManager(log, {})).toThrow(
+        "You must provide an ip address of the vacuum cleaner"
+      );
     });
 
     test("Fails if no token provided", () => {
       expect(
         () =>
-          new DeviceManager(createHomebridgeMock().hap, log, {
+          new DeviceManager(log, {
             ip: "192.168.0.1",
           })
       ).toThrow("You must provide a token of the vacuum cleaner");
@@ -40,7 +40,7 @@ describe("DeviceManager", () => {
     test("Does not fail if ip and token are provided (but fails to connects)", () => {
       expect(
         () =>
-          new DeviceManager(createHomebridgeMock().hap, log, {
+          new DeviceManager(log, {
             ip: "192.168.0.1",
             token: "token",
           })
@@ -51,7 +51,7 @@ describe("DeviceManager", () => {
   describe("node-miio logger", () => {
     test("passes the plugin's logger to node-miio", async () => {
       const nodeMiio = miioModule as unknown as MiioModuleMock;
-      new DeviceManager(createHomebridgeMock().hap, log, {
+      new DeviceManager(log, {
         ip: "192.168.0.1",
         token: "token",
       });
@@ -77,7 +77,7 @@ describe("DeviceManager", () => {
     });
 
     test("fails when not connected yet", () => {
-      const deviceManager = new DeviceManager(createHomebridgeMock().hap, log, {
+      const deviceManager = new DeviceManager(log, {
         ip: "192.168.0.1",
         token: "token",
       });
@@ -91,7 +91,7 @@ describe("DeviceManager", () => {
       vi.useFakeTimers();
       miio.device.matches.mockReturnValue(true);
       miio.device.property.mockReturnValue("cleaning");
-      const deviceManager = new DeviceManager(createHomebridgeMock().hap, log, {
+      const deviceManager = new DeviceManager(log, {
         ip: "192.168.0.1",
         token: "token",
       });
@@ -120,7 +120,7 @@ describe("DeviceManager", () => {
     });
 
     const connected = async () => {
-      const deviceManager = new DeviceManager(createHomebridgeMock().hap, log, {
+      const deviceManager = new DeviceManager(log, {
         ip: "192.168.0.1",
         token: "token",
       });
@@ -150,7 +150,7 @@ describe("DeviceManager", () => {
 
     test("connects (and logs it) when there's no device yet", async () => {
       nodeMiio.device.mockRejectedValueOnce(new Error("timeout"));
-      const deviceManager = new DeviceManager(createHomebridgeMock().hap, log, {
+      const deviceManager = new DeviceManager(log, {
         ip: "192.168.0.1",
         token: "token",
       });
@@ -164,7 +164,7 @@ describe("DeviceManager", () => {
 
     test("fails when it can't connect", async () => {
       nodeMiio.device.mockRejectedValue(new Error("timeout"));
-      const deviceManager = new DeviceManager(createHomebridgeMock().hap, log, {
+      const deviceManager = new DeviceManager(log, {
         ip: "192.168.0.1",
         token: "token",
       });
@@ -185,7 +185,7 @@ describe("DeviceManager", () => {
     const connect = async () => {
       vi.useFakeTimers();
       miio.device.matches.mockReturnValue(true);
-      const deviceManager = new DeviceManager(createHomebridgeMock().hap, log, {
+      const deviceManager = new DeviceManager(log, {
         ip: "192.168.0.1",
         token: "token",
       });
@@ -235,7 +235,7 @@ describe("DeviceManager", () => {
     });
 
     const createConnectedDeviceManager = async () => {
-      const deviceManager = new DeviceManager(createHomebridgeMock().hap, log, {
+      const deviceManager = new DeviceManager(log, {
         ip: "192.168.0.1",
         token: "token",
       });
@@ -387,12 +387,7 @@ describe("DeviceManager", () => {
       const locate = vi
         .fn()
         .mockResolvedValue({ ip: "192.168.0.7", token: "new-token" });
-      new DeviceManager(
-        createHomebridgeMock().hap,
-        log,
-        { ip: "192.168.0.1", token: "token" },
-        locate
-      );
+      new DeviceManager(log, { ip: "192.168.0.1", token: "token" }, locate);
       await vi.advanceTimersByTimeAsync(0);
       expect(locate).toHaveBeenCalledWith({
         ip: "192.168.0.1",
@@ -415,12 +410,7 @@ describe("DeviceManager", () => {
       const locate = vi
         .fn()
         .mockResolvedValue({ ip: "192.168.0.1", token: "token" });
-      new DeviceManager(
-        createHomebridgeMock().hap,
-        log,
-        { ip: "192.168.0.1", token: "token" },
-        locate
-      );
+      new DeviceManager(log, { ip: "192.168.0.1", token: "token" }, locate);
       await vi.advanceTimersByTimeAsync(0);
       expect(nodeMiio.device).toHaveBeenCalledTimes(1);
       expect(locate).toHaveBeenCalledTimes(1);
@@ -439,12 +429,7 @@ describe("DeviceManager", () => {
       const locate = vi
         .fn()
         .mockResolvedValue({ ip: "192.168.0.7", token: "token" });
-      new DeviceManager(
-        createHomebridgeMock().hap,
-        log,
-        { ip: "192.168.0.1", token: "token" },
-        locate
-      );
+      new DeviceManager(log, { ip: "192.168.0.1", token: "token" }, locate);
       await vi.advanceTimersByTimeAsync(0);
       expect(addresses()).toEqual(["192.168.0.1/token"]);
 
@@ -463,7 +448,7 @@ describe("DeviceManager", () => {
 
     test("without the cloud, it keeps retrying the configured IP", async () => {
       nodeMiio.device.mockRejectedValueOnce(new Error("timeout"));
-      new DeviceManager(createHomebridgeMock().hap, log, {
+      new DeviceManager(log, {
         ip: "192.168.0.1",
         token: "token",
       });
@@ -494,7 +479,6 @@ describe("DeviceManager with a connector (Roborock app)", () => {
       roomNames: new Map([["50625967", "Cocina"]]),
     });
     const manager = new DeviceManager(
-      createHomebridgeMock().hap,
       log,
       { duid: "k6Al" },
       undefined,
@@ -524,13 +508,7 @@ describe("DeviceManager with a connector: failures", () => {
 
   test("the robot isn't found: logged, and retried later", async () => {
     const connector = vi.fn().mockResolvedValue(undefined);
-    new DeviceManager(
-      createHomebridgeMock().hap,
-      log,
-      { duid: "nope" },
-      undefined,
-      connector
-    );
+    new DeviceManager(log, { duid: "nope" }, undefined, connector);
     await new Promise((resolve) => setTimeout(resolve, 10));
     expect(log.error).toHaveBeenCalledWith(
       expect.stringContaining("The robot couldn't be found")
@@ -540,13 +518,7 @@ describe("DeviceManager with a connector: failures", () => {
   test("not a vacuum: reported and released", async () => {
     const other = { miioModel: "roborock.lawnmower.x", destroy: vi.fn() };
     const connector = vi.fn().mockResolvedValue({ device: other });
-    new DeviceManager(
-      createHomebridgeMock().hap,
-      log,
-      { duid: "mower" },
-      undefined,
-      connector
-    );
+    new DeviceManager(log, { duid: "mower" }, undefined, connector);
     await new Promise((resolve) => setTimeout(resolve, 10));
     expect(log.error).toHaveBeenCalledWith(
       expect.stringContaining(
@@ -577,10 +549,9 @@ describe("DeviceManager with a connector: failures", () => {
     });
 
     const create = (
-      cloudFallback?: ConstructorParameters<typeof DeviceManager>[5]
+      cloudFallback?: ConstructorParameters<typeof DeviceManager>[4]
     ) =>
       new DeviceManager(
-        createHomebridgeMock().hap,
         log,
         { ip: "192.168.0.1", token: "token" },
         undefined,

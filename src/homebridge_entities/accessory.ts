@@ -117,8 +117,7 @@ export class XiaomiRoborockVacuumAccessory implements AccessoryPlugin {
       );
     }
 
-    this.deviceManager =
-      deviceManager || new DeviceManager(api.hap, this.log, config);
+    this.deviceManager = deviceManager || new DeviceManager(this.log, config);
 
     if (!deviceManager && this.config.serviceType === "vacuum") {
       this.log.warn(
