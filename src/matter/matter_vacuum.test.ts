@@ -134,6 +134,22 @@ describe("MatterVacuum", () => {
       });
     });
 
+    test("its UUID comes from the kept seed, when there is one", () => {
+      const vacuum = new MatterVacuum({
+        matter,
+        log,
+        config: applyConfigDefaults({ name: "Robot", did: "123" }),
+        deviceManager,
+        serialNumber: "SN1",
+        speedModes: findSpeedModes("roborock.vacuum.s5"),
+        rooms: [],
+        uuidSeed: "Robot",
+      });
+      expect(vacuum.uuid).toBe(
+        "uuid:homebridge-xiaomi-roborock-vacuum-matter-Robot"
+      );
+    });
+
     test("a robot vacuum with the robot's current state", () => {
       const accessory = createVacuum().build();
       expect(accessory).toMatchObject({

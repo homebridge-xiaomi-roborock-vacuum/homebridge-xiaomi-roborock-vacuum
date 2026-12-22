@@ -1,6 +1,10 @@
+import { join } from "node:path";
+
 import type { Logging, API, Service } from "homebridge";
 import { Subject, first } from "rxjs";
 
+import { PLUGIN_NAME } from "../constants.js";
+import { matterIdentity } from "../matter/matter_identity.js";
 import { MatterVacuum } from "../matter/matter_vacuum.js";
 import {
   type CloudService,
@@ -195,6 +199,18 @@ export class XiaomiRoborockVacuumPlatformAccessoryInitializer {
         .getSerialNumber()
         .then((serial) => `${serial}`)
         .catch(() => "Unknown");
+      // Keeps the Matter accessory (and its pairing) when the `did` is added later (#1232)
+      const storagePath = api.user?.storagePath();
+      const uuidSeed = storagePath
+        ? await matterIdentity(
+            join(storagePath, PLUGIN_NAME, "matter.json"),
+            {
+              name: this.accessory.context.name,
+              did: config.did,
+            },
+            this.log
+          )
+        : undefined;
       this.matterVacuum = new MatterVacuum({
         matter: api.matter,
         log: this.log,
@@ -209,6 +225,7 @@ export class XiaomiRoborockVacuumPlatformAccessoryInitializer {
         ),
         rooms: vacuumService.roomList,
         currentRoom$: vacuumService.currentRoom$,
+        uuidSeed,
       });
       // A failure must not prevent the HomeKit extras from being registered
       await this.matterVacuum
