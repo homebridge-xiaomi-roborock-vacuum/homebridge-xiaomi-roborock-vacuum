@@ -16,7 +16,7 @@ interface StoredIdentity extends RobotIdentity {
 }
 
 /** Writes to the same file, one at a time (the robots start at the same time) */
-const queues = new Map<string, Promise<unknown>>();
+const queues = new Map<string, Promise<string>>();
 
 /**
  * What a robot's Matter UUID is generated from. Matter controllers pair with that UUID, so it must not change.
@@ -35,12 +35,10 @@ export function matterIdentity(
   robot: RobotIdentity,
   log: Pick<Logger, "warn">
 ): Promise<string> {
-  const previous = queues.get(file) ?? Promise.resolve();
+  const previous = queues.get(file) ?? Promise.resolve("");
+  // It never rejects: a file it can't read or write gives the seed it would get without it
   const next = previous.then(() => resolveSeed(file, robot, log));
-  queues.set(
-    file,
-    next.catch(() => undefined)
-  );
+  queues.set(file, next);
   return next;
 }
 

@@ -206,7 +206,7 @@ export class XiaomiRoborockVacuumPlatformAccessoryInitializer {
             join(storagePath, PLUGIN_NAME, "matter.json"),
             {
               name: this.accessory.context.name,
-              did: config.did === undefined ? undefined : `${config.did}`,
+              did: config.did,
             },
             this.log
           )

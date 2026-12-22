@@ -85,6 +85,37 @@ describe("matterIdentity", () => {
     ]);
   });
 
+  test("a robot seen again gets the same seed, without writing the file", async () => {
+    await matterIdentity(file, { name: "Robot" }, log);
+    await writeFile(file, JSON.stringify([{ name: "Robot", seed: "kept" }]));
+    await chmod(file, 0o400);
+    await expect(matterIdentity(file, { name: "Robot" }, log)).resolves.toBe(
+      "kept"
+    );
+    expect(log.warn).not.toHaveBeenCalled();
+  });
+
+  test("a file that isn't a list gives the seed it would get without it", async () => {
+    await mkdir(join(dir, "plugin"));
+    await writeFile(file, "{}");
+    await expect(matterIdentity(file, { name: "Robot" }, log)).resolves.toBe(
+      "Robot"
+    );
+    expect(log.warn).toHaveBeenCalledWith(
+      expect.stringContaining("it isn't a list")
+    );
+  });
+
+  test("a path it can't read as a file gives the seed it would get without it", async () => {
+    await mkdir(file, { recursive: true });
+    await expect(
+      matterIdentity(file, { name: "Robot", did: "123" }, log)
+    ).resolves.toBe("123");
+    expect(log.warn).toHaveBeenCalledWith(
+      expect.stringContaining("Failed to read")
+    );
+  });
+
   test("a file it can't read gives the seed it would get without it", async () => {
     await matterIdentity(file, { name: "Robot" }, log);
     await writeFile(file, "not json");
