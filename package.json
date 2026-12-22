@@ -71,7 +71,7 @@
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
     "homebridge": "2.5.1",
-    "oxfmt": "0.82.0",
+    "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
     "rimraf": "6.1.5",
     "typescript": "7.0.2",
