@@ -1,4 +1,3 @@
-import { HAP } from "homebridge";
 import * as miio from "node-miio";
 import {
   isCleaningState,
@@ -126,7 +125,6 @@ export class DeviceManager {
   private statePollingSubscription: Subscription | null = null;
   private connectRetry = setTimeout(() => void 0, 100); // Noop timeout only to initialise the property
   constructor(
-    private readonly hap: HAP,
     private readonly log: Logger,
     config: DeviceManagerConfig,
     /** Finds the robot again when it stops answering (with the platform's `cloud` option) */

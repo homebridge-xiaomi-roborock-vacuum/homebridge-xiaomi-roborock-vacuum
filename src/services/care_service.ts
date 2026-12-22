@@ -85,7 +85,7 @@ export class CareService extends PluginServiceClass {
     coreContext: CoreContext,
     private readonly mainService: MainService,
     /** Whether to show the care sensors (otherwise, only the `maintenanceSensor`) */
-    private readonly showCareSensors = true
+    showCareSensors = true
   ) {
     super(coreContext);
     this.services = !showCareSensors

@@ -1,4 +1,3 @@
-import { createHomebridgeMock } from "../test.mocks.js";
 import { getLoggerMock } from "../utils/logger.mock.js";
 
 import type { MatterAPI } from "homebridge";
@@ -138,7 +137,7 @@ describe("MatterVacuum, following a real node-miio vacuum", () => {
       getAccessoryState: vi.fn().mockResolvedValue(undefined),
     } as unknown as Mocked<MatterAPI>;
 
-    deviceManager = new DeviceManager(createHomebridgeMock().hap, log, {
+    deviceManager = new DeviceManager(log, {
       ip: "192.168.0.1",
       token: "token",
     });

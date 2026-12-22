@@ -383,7 +383,7 @@ describe("XiaomiRoborockVacuumPlatformAccessoryInitializer", () => {
         cloud as never,
         roborock as never
       );
-      const [, , , locate, connector, cloudFallback] =
+      const [, , locate, connector, cloudFallback] =
         DeviceManager.mock.calls[0];
       expect(locate).toBeUndefined();
       expect(cloudFallback).toBeUndefined();
@@ -413,7 +413,7 @@ describe("XiaomiRoborockVacuumPlatformAccessoryInitializer", () => {
         cloud as never,
         { connect: vi.fn() } as never
       );
-      const [, , , locate, connector, cloudFallback] =
+      const [, , locate, connector, cloudFallback] =
         DeviceManager.mock.calls[0];
       expect(connector).toBeUndefined();
       await locate!({ ip: "1.1.1.1", token: "t" });
