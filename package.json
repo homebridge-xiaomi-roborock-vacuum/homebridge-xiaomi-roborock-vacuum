@@ -64,7 +64,7 @@
   },
   "dependencies": {
     "@homebridge/plugin-ui-utils": "^2.3.0",
-    "node-miio": "^0.25.0",
+    "node-miio": "^0.25.1",
     "rxjs": "^7.5.6"
   },
   "devDependencies": {
