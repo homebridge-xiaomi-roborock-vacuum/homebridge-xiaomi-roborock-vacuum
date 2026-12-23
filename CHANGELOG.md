@@ -2,6 +2,10 @@
 
 ## Next
 
+## 1.14.2
+
+- [Bug] Matter (`"serviceType": "vacuum"`): the robot's error 54 (the mop holder is missing, seen on a Saros 20) now shows as "mop pad missing" in Apple Home instead of a generic error. node-miio `0.25.1` ([#1411](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1411)).
+
 ## 1.14.1
 
 - [Bug] Matter (`"serviceType": "vacuum"`): adding the robot's `did` (the settings offer it once signed in to the Xiaomi Cloud) no longer creates a new accessory that needs pairing again in Apple Home. The plugin now keeps each robot's first Matter identity in Homebridge's storage folder ([#1409](https://github.com/homebridge-xiaomi-roborock-vacuum/homebridge-xiaomi-roborock-vacuum/pull/1409)).
