@@ -18,6 +18,13 @@
       "automerge": false
     },
     {
+      "description": "Except development tools: CI checks them (a formatter that would reformat the code fails lint), so auto-merge their 0.x minor updates too",
+      "matchDepTypes": ["devDependencies"],
+      "matchCurrentVersion": "<1.0.0",
+      "matchUpdateTypes": ["minor"],
+      "automerge": true
+    },
+    {
       "description": "node-miio is maintained by the same author: no cooldown",
       "matchPackageNames": ["node-miio"],
       "minimumReleaseAge": "0 days"
